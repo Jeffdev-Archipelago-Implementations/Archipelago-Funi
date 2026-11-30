@@ -3,148 +3,434 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from BaseClasses import Region
-from rule_builder.rules import Has, HasFromList
+from rule_builder.rules import Has, HasAny, HasAll, CanReachRegion, OptionFilter, CanReachLocation
 
+from .data import ItemNames
 from .rules import OutOfLogic, items
+from .items import VEHICLES, GOOD_VEHICLES, DUMPSTER_VEHICLES
+from .options import LughQuestLocking
 
 if TYPE_CHECKING:
     from .world import FuniRaccoonWorld
 
-# Item-count thresholds that unlock floors/clusters (based on dumpster score):
-#   museum_threshold (default 15) - Museum opens
-#   act2_threshold   (default 25) - Beenie HQ (Act 2 cluster); Trasco Carpark via Goo Office shortcut
-#   act3_threshold   (default 35) - Driving Test/Blimbo City (Act 3 entry, contains Kei Truck)
-#   act4_threshold   (default 50) - Post-apocalypse areas (Act 4) accessible (also requires Kei Truck)
-
-ALL_REGIONS = [
-    # Act 1 (Norwich/Rackheath starting area)
-    "Overworld",
-    "Behrman Gymnasium",
-    "Behrman Speedway",
-    "Tyre World",
-    "Chicken Farm",
+AREA_REGIONS = [
+    "Rackheath Cluster", # Sphere 1 starting cluster
+    "Rackheath",
+    
+    "Norwich Cluster",
+    "Norwich",
     "HAT STORE",
-    "Cleaners",
-    "Da Waaaater Zoooone",
-    "Museum",
-    "Raccoon Central Station",
-    # Act 2 (Beenie cluster)
-    "Beenie HQ",
-    "Chamber",
-    "Beenie Factory",
-    "The Process",
-    "THE MACHINE",
-    "Fish Vore",
-    "Goo Office",
-    "Underground Metro",
-    "Beenies Ascension",
-    "Fields",
-    "Fellowship",
-    "Howth",
-    # Act 3
-    "Driving Test",
-    "Cricket",
-    "The Forest",
-    "Trasco Carpark",
-    "Fridge World",
-    "Blimbo Village",
-    "Petrol Station",
-    "Bildal Mines",
-    "Mikk Barge",
-    "Garden World",
-    "Purgatory",
-    # Act 3 Blimbo City cluster
-    "Blimbo City",
-    "Pub",
-    "The Forklift Problem",
-    "BLMB Reactor Core",
-    # Act 4 (post-apocalypse)
-    "Messed Up Canyon",
-    "Pharmacy",
-    "The Desert",
-    "The Well of Knowledge",
-    "Cliffs of Nowher",
-    "Da Dryyyy Zoooone",
-    "Municipal Wastes",
-    "The Gully",
-    "Brazil",
+    "Chicken Farm",
+    "Behrman Speedway",
+    "Cliffs of Moher",
+    "Fellowship of the Church of the Beenie"
+    "da Water Zone",
+    
+    "Gym Cluster",
+    "Behrman Gymnasium",
+    
+    "Museum Cluster",
+    "RCS Cluster",
+    "Beenie HQ Cluster",
+    "Factory Cluster",
+    "Village Cluster",
+    "Trasco Cluster",
+    "City Cluster",
+    "Canyon Cluster",
+    "Wastes Cluster",
+    "Desert Cluster",
 ]
+
+# The dumpster locations need their own regions so we can attach connections to all the places they can be
+DUMPSTER_REGIONS = [item.value for item in ItemNames]
+ALL_REGIONS = AREA_REGIONS + DUMPSTER_REGIONS
 
 
 def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     regions = {name: Region(name, world.player, world.multiworld) for name in ALL_REGIONS}
-    for region in regions.values():
-        world.multiworld.regions.append(region)
+    world.multiworld.regions += regions.values()
 
     def connect(from_name: str, to_name: str, rule=None) -> None:
         world.create_entrance(regions[from_name], regions[to_name], rule)
 
-    # --- Act 1 ---
-    connect("Overworld", "Behrman Gymnasium")
-    connect("Overworld", "Behrman Speedway")
-    connect("Overworld", "Tyre World")
-    connect("Overworld", "Chicken Farm", (Has("Brob Energy")) | OutOfLogic("Chicken Farm accessible without items"))
-    connect("Overworld", "HAT STORE")
-    connect("Overworld", "Cleaners")
-    connect("Overworld", "Da Waaaater Zoooone",
-            Has("unregistered firearm") if world.options.lugh_quest_locking else None)
-    connect("Overworld", "Raccoon Central Station")
-    connect("Raccoon Central Station", "Brazil", Has("Brazil Train Ticket"))
+    ## Dumpster misc.
+    connect("Dumpster", ItemNames.TONY_ENGINE.value, Has("Tony Vehicle"))
 
-    museum_threshold = world.options.museum_threshold.value
-    act2_threshold = world.options.act2_threshold.value
-    act3_threshold = world.options.act3_threshold.value
-    act4_threshold = world.options.act4_threshold.value
-
-    # --- Museum ---
-    connect("Overworld", "Museum", items(museum_threshold))
+    ## Rackheath Cluster
+    connect("Rackheath Cluster", "Dumpster")
+    connect("Dumpster", "Rackheath Cluster")
+    connect("Rackheath Cluster", "Rackheath")
+    connect("Rackheath", ItemNames.TOASTIE.value, OutOfLogic("Toastie can be reached by launching off of the spinning car to the roofs"))
+    connect("Rackheath", ItemNames.MONITOR.value)
+    connect("Rackheath", ItemNames.TOASTER.value)
+    connect("Rackheath", ItemNames.BRICK.value)
+    connect("Rackheath", ItemNames.TV_REMOTE.value)
+    connect("Rackheath", ItemNames.MOAI.value)
+    connect("Rackheath", ItemNames.BOOK_STACK.value)
+    
+    ## Norwich Cluster
+    connect("Dumpster", "Norwich Cluster", Has("Norwich Cluster"))
+    connect("Norwich Cluster", "Norwich")
+    connect("Norwich", ItemNames.LAMA.value)
+    connect("Norwich", ItemNames.GYM.value)
+    connect("Norwich", ItemNames.VENDING_MACHINE.value)
+    connect("Norwich", ItemNames.BROB_ENERGY.value)
+    connect("Norwich", ItemNames.GUN.value)
+    connect("Norwich", ItemNames.COIN.value)
+    connect("Norwich", ItemNames.CAT.value)
+    connect("Norwich", ItemNames.TORCH.value)
+    connect("Norwich", ItemNames.SIGN.value)
+    connect("Norwich", ItemNames.CRACKHEAD.value)
+    connect("Norwich", ItemNames.TOASTIE.value)
+    connect("Norwich", ItemNames.FLOWER_BLIMBO.value)
+    connect("Norwich", ItemNames.HINTBLO.value)
+    
+    connect("Norwich", "HAT STORE")
+    connect("HAT STORE", ItemNames.TOASTIE.value)
+    connect("HAT STORE", ItemNames.MR_HEEL.value)
+    connect("HAT STORE", ItemNames.MS_HEEL.value)
+    
+    connect("Norwich", "Chicken Farm",
+            Has("Brob Energy") |
+            HasAny(*VEHICLES) & Has("Car Boost Upgrade") |
+            OutOfLogic("Chicken Farm accessible without Brob Energy"))
+    connect("Chicken Farm", ItemNames.MOAI.value, Has(ItemNames.CHICKEN.value)) # Chicken is required logically to take anything out of this area
+    connect("Chicken Farm", ItemNames.TOASTIE.value, Has(ItemNames.CHICKEN.value))
+    connect("Chicken Farm", ItemNames.CHICKEN.value, Has(ItemNames.CHICKEN.value))
+    
+    connect("Norwich", "Behrman Speedway", Has("Progressive Mystical Dumbbell", count=4))
+    connect("Behrman Speedway", ItemNames.VENDING_MACHINE.value)
+    connect("Behrman Speedway", ItemNames.BROB_ENERGY.value)
+    connect("Behrman Speedway", ItemNames.CRACKHEAD.value)
+    
+    connect("Norwich", "Fellowship of the Church of the Beenie", CanReachRegion("Beenies Ascension"))
+    connect("The Desert", "Fellowship of the Church of the Beenie", CanReachRegion("Beenies Ascension")) # Alternate entrance to the Fellowship
+    connect("Fellowship of the Church of the Beenie", ItemNames.BEENIE_STATUE.value)
+    connect("Fellowship of the Church of the Beenie", ItemNames.PRIESTESS.value)
+    connect("Fellowship of the Church of the Beenie", ItemNames.GREENIE.value)
+    connect("Fellowship of the Church of the Beenie", ItemNames.FOLDING_CHAIR.value)
+    
+    connect("Norwich", "Cliffs of Moher")
+    
+    connect("Cliffs of Moher", "da Water Zone",
+            Has(ItemNames.GUN.value,
+            options=[OptionFilter(LughQuestLocking, LughQuestLocking.option_true)],
+            filtered_resolution=True))
+    connect("da Water Zone", ItemNames.MOAI.value)
+    connect("da Water Zone", ItemNames.GIZMO_CAT.value)
+    connect("da Water Zone", ItemNames.FAN.value)
+    # Have to hold crisp and bring to da Water Zone to be able to get
+    connect("da Water Zone", ItemNames.UNDYING_LOVE.value, 
+            CanReachRegion("Fields") & CanReachLocation(f"Store {ItemNames.CRISP.value}", parent_region_name=ItemNames.CRISP.value))
+    
+    ## Gym Cluster
+    connect("Dumpster", "Gym Cluster", Has("Gym Cluster"))
+    
+    exit_gym_room_rule = Has("Progressive Mystical Dumbbell", count=1) | (CanReachRegion("Norwich Cluster") & OutOfLogic("Can use Llama to get up out of first Gym room"))
+    
+    connect("Gym Cluster", "Behrman Gymnasium")
+    connect("Behrman Gymnasium", ItemNames.MOAI.value, exit_gym_room_rule)
+    connect("Behrman Gymnasium", ItemNames.FUN_BELLS.value, exit_gym_room_rule)
+    connect("Behrman Gymnasium", ItemNames.VENDING_MACHINE.value, exit_gym_room_rule)
+    connect("Behrman Gymnasium", ItemNames.BROB_ENERGY.value, exit_gym_room_rule)
+    connect("Behrman Gymnasium", ItemNames.COIN.value, exit_gym_room_rule)
+    connect("Behrman Gymnasium", ItemNames.RADIO.value, exit_gym_room_rule)
+    connect("Behrman Gymnasium", ItemNames.CONCRETE_CAT.value, exit_gym_room_rule)
+    connect("Behrman Gymnasium", ItemNames.CAMERA.value, exit_gym_room_rule)
+    connect("Behrman Gymnasium", ItemNames.PARACETAMOL.value)
+    
+    connect("Behrman Gymnasium", "Cleaners", exit_gym_room_rule)
+    connect("Cleaners", ItemNames.WASHING_MACHINE.value, CanReachRegion("Norwich")) # Can't leave this area without Norwich Cluster!
+    
+    connect("Behrman Gymnasium", "Tyre World", exit_gym_room_rule)
+    connect("Tyre World", ItemNames.TYRE.value)
+    connect("Tyre World", ItemNames.PAPA_TYRE.value)
+    connect("Tyre World", ItemNames.SMOKER.value)
+    connect("Tyre World", ItemNames.BROKEN_TRUCK.value)
+    
+    ## Museum Cluster
+    connect("Dumpster", "Museum Cluster", Has("Museum Cluster"))
+    connect("Museum Cluster", "Museum")
+    connect("Museum", ItemNames.LOGAN_LEFT.value)
+    connect("Museum", ItemNames.LOGAN_RIGHT.value)
+    connect("Museum", ItemNames.BROKEN_TRUCK.value)
+    connect("Museum", ItemNames.FRIEND_MARTIN.value)
+    connect("Museum", ItemNames.BARREL.value)
+    connect("Museum", ItemNames.PAWN.value)
+    connect("Museum", ItemNames.ROOK.value)
+    connect("Museum", ItemNames.BISHOP.value)
+    connect("Museum", ItemNames.QUEEN.value)
+    connect("Museum", ItemNames.KING.value)
+    connect("Museum", ItemNames.SPOONSWEET.value)
+    connect("Museum", ItemNames.WRIKS_CELLAR.value)
+    connect("Museum", ItemNames.FUNI_RACCOON.value)
+    
     connect("Museum", "Chamber")
-
-    # --- Act 2 — Beenie HQ is the entry hub ---
-    connect("Overworld", "Beenie HQ", items(act2_threshold))
-    connect("Beenie HQ", "Beenie Factory", items(act2_threshold))
-    connect("Beenie Factory", "The Process", Has("Goo"))
-    connect("The Process", "THE MACHINE", Has("Goo"))
-    connect("Beenie HQ", "Fish Vore", items(act2_threshold))
-    connect("The Process", "Goo Office", Has("Goo"))
-    connect("THE MACHINE", "Beenies Ascension", Has("Goo"))
-    connect("Beenie HQ", "Fields", Has("Goo") | OutOfLogic("Fields accessible without Goo"))
-    connect("Overworld", "Fellowship", Has("Goo") & items(act2_threshold))
+    connect("Beenie HQ", "Chamber") # Alternate entrance through Beenie HQ
+    connect("Chamber", ItemNames.MICHI_CAT.value)
+    
+    ## RCS Cluster
+    connect("Dumpster", "RCS Cluster", Has("RCS Cluster"))
+    connect("RCS Cluster", "Raccoon Central Station")
+    connect("Raccoon Central Station", ItemNames.MOAI.value, CanReachRegion("da Water Zone"))
+    connect("Raccoon Central Station", ItemNames.FUNI_RACCOON_GAME_CD.value, CanReachRegion("Blimbo City") & HasAny(*GOOD_VEHICLES)) # No longer has an act 4 requirement, however does require city cluster and vehicle to farm euros
+    connect("Raccoon Central Station", ItemNames.CRAYON.value, CanReachRegion("Trasco Carpark"))
+    connect("Raccoon Central Station", ItemNames.PATRICK_OHARA.value, CanReachRegion("Blimbo City"))
+    connect("Raccoon Central Station", ItemNames.TOASTIE.value)
+    connect("Raccoon Central Station", ItemNames.FLOWER_BLIMBO.value, CanReachRegion("Norwich"))
+    connect("Raccoon Central Station", ItemNames.BENCH.value)
+    connect("Raccoon Central Station", ItemNames.MANHOLE_COVER.value)
+    connect("Raccoon Central Station", ItemNames.OLD_STATION_SIGN.value)
+    connect("Raccoon Central Station", ItemNames.WARNING_SIGN.value)
+    connect("Raccoon Central Station", ItemNames.TRAIN_SIGN.value)
+    
+    connect("Raccoon Central Station", "The Pão de Açucar (Brazil)")
+    connect("The Pão de Açucar (Brazil)", ItemNames.MOAI.value)
+    connect("The Pão de Açucar (Brazil)", ItemNames.GUN.value)
+    connect("The Pão de Açucar (Brazil)", ItemNames.TOASTIE.value)
+    connect("The Pão de Açucar (Brazil)", ItemNames.FRIDGE.value)
+    connect("The Pão de Açucar (Brazil)", ItemNames.BRAZIL_KNIGHT.value)
+    connect("The Pão de Açucar (Brazil)", ItemNames.REAL_FOOTBALL.value)
+    connect("The Pão de Açucar (Brazil)", ItemNames.DOGGY.value)
+    
+    ## Beenie HQ Cluster
+    connect("Dumpster", "Beenie HQ Cluster", Has("Beenie HQ Cluster"))
+    
+    toaster_lake_rule = CanReachRegion("THE MACHINE") | OutOfLogic("Throw toaster in the lake to go in the lake")
+    
+    connect("Beenie HQ Cluster", "Beenie HQ")
+    connect("Beenie HQ", ItemNames.CRACKHEAD.value)
+    connect("Beenie HQ", ItemNames.TOASTER.value)
+    connect("Beenie HQ", ItemNames.CRACKHEAD.value)
+    connect("Beenie HQ", ItemNames.BEENIE.value)
+    connect("Beenie HQ", ItemNames.BEENIE_FACTORY_SIGN.value)
+    connect("Beenie HQ", ItemNames.CRAYON.value)
+    connect("Beenie HQ", ItemNames.LETTER_B.value)
+    connect("Beenie HQ", ItemNames.TOASTIE.value)
+    connect("Beenie HQ", ItemNames.BRICK.value)
+    connect("Beenie HQ", ItemNames.BEACH_BALL.value)
+    connect("Beenie HQ", ItemNames.BOOK_STACK.value)
+    connect("Beenie HQ", ItemNames.FISH.value, toaster_lake_rule)
+    connect("Beenie HQ", ItemNames.LOGAN_LEFT.value, toaster_lake_rule)
+    connect("Beenie HQ", ItemNames.LOGAN_LEFT.value, toaster_lake_rule)
+    connect("Beenie HQ", ItemNames.GOO.value, CanReachRegion("THE MACHINE"))
+    connect("Beenie HQ", ItemNames.PATRICK_OHARA.value, CanReachRegion("THE MACHINE"))
+    
+    connect("Beenie HQ", "Fields", toaster_lake_rule)
+    connect("Fields", ItemNames.FERAL_DOG.value)
+    connect("Fields", ItemNames.WINDMILL.value)
+    connect("Fields", ItemNames.TOASTIE.value)
+    connect("Fields", ItemNames.CRISP.value)
+    
+    connect("Beenie HQ", "Underground Metro", toaster_lake_rule)
+    connect("Beenie HQ", ItemNames.VENDING_MACHINE.value)
+    connect("Beenie HQ", ItemNames.COIN.value)
+    connect("Beenie HQ", ItemNames.BROB_ENERGY.value)
+    connect("Beenie HQ", ItemNames.KEKSZ_CAT.value)
+    connect("Beenie HQ", ItemNames.PLIMBO.value)
+    connect("Beenie HQ", ItemNames.BENCH.value)
+    
+    connect("Beenie HQ", "Fish Vore")
+    connect("The Desert", "Fish Vore") # Alternate entrance through the desert
+    connect("Fish Vore", ItemNames.PIRATE_1.value)
+    connect("Fish Vore", ItemNames.PIRATE_2.value)
+    connect("Fish Vore", ItemNames.PIRATE_3.value)
+    
     connect("Beenie HQ", "Howth",
-            Has("Goo") & Has("Funi Marketable Plushie") if world.options.lugh_quest_locking else Has("Goo"))
-    connect("Beenie HQ", "Underground Metro", Has("Goo") | OutOfLogic("Underground Metro accessible without Goo"))
-
-    # --- Act 3 — Driving Test is the entry, contains Kei Truck ---
-    connect("Overworld", "Driving Test", items(act3_threshold))
-    connect("Driving Test", "Blimbo Village", Has("Kei Truck") | OutOfLogic("Blimbo Village accessible without Kei Truck"))
-    connect("Blimbo Village", "Cricket")
-    connect("Blimbo Village", "The Forest")
-    connect("Blimbo Village", "Petrol Station")
-    connect("Blimbo Village", "Bildal Mines", Has("Old Ass Rusty Ass Key"))
-    connect("Bildal Mines", "Garden World", Has("Pickaxe"))
-    connect("Bildal Mines", "Mikk Barge",
-            Has("Pickaxe") & Has("Flowian") if world.options.lugh_quest_locking else Has("Pickaxe"))
-    connect("Blimbo Village", "Trasco Carpark", Has("Kei Truck"))
-
-    # --- Trasco Carpark ---
-    connect("Trasco Carpark", "Fridge World", Has("Fridge Key"))
-
-    # --- Blimbo City cluster (Act 3 items + Kei Truck) ---
-    connect("Trasco Carpark", "Blimbo City", Has("Kei Truck"))
+            Has(ItemNames.FUNI_MARKETABLE_PLUSHIE.value,
+            options=[OptionFilter(LughQuestLocking, LughQuestLocking.option_true)],
+            filtered_resolution=True))
+    connect("Howth", ItemNames.MOAI.value)
+    connect("Howth", ItemNames.STREET_LIGHT.value)
+    connect("Howth", ItemNames.SMOKER.value)
+    connect("Howth", ItemNames.KETTLE_BLIMBO.value)
+    
+    ## Factory Cluster
+    connect("Dumpster", "Factory Cluster", Has("Factory Cluster"))
+    
+    goo_alt_rule = Has("Goo") | (HasAny(*VEHICLES) & Has("Car Boost Upgrade"))
+    
+    connect("Factory Cluster", "Beenie Factory") # TODO: ADD A DUMPSTER INTO THE STARTING AREA OF THIS
+    connect("Beenie Factory", ItemNames.BEENIE_BOX.value)
+    connect("Beenie Factory", ItemNames.GOO.value)
+    connect("Beenie Factory", ItemNames.BEENIE.value)
+    connect("Beenie Factory", ItemNames.TOASTIE.value, goo_alt_rule)
+    connect("Beenie Factory", ItemNames.PLIMBO.value, goo_alt_rule)
+    
+    connect("Beenie Factory", "The Process", goo_alt_rule)
+    connect("The Process", ItemNames.BUISNESS_MAN.value)
+    connect("The Process", ItemNames.CRAYON.value)
+    connect("The Process", ItemNames.MICROWAVE.value)
+    connect("The Process", ItemNames.GOO.value)
+    connect("The Process", ItemNames.TOASTIE.value)
+    connect("The Process", ItemNames.GOLDEN_MONKEY.value)
+    connect("The Process", ItemNames.FLOWER.value)
+    
+    connect("The Process", "THE MACHINE")
+    connect("THE MACHINE", ItemNames.GOO.value)
+    connect("THE MACHINE", ItemNames.BEENIE.value)
+    connect("THE MACHINE", ItemNames.BEENIE_STATUE.value)
+    connect("THE MACHINE", ItemNames.BEENIE_SAVES_THE_KIDS.value)
+    
+    connect("The Process", "Goo Office")
+    connect("Goo Office", ItemNames.BUISNESS_MAN.value)
+    connect("Goo Office", ItemNames.MONITOR.value)
+    connect("Goo Office", ItemNames.GOO.value)
+    connect("Goo Office", ItemNames.FAN.value)
+    connect("Goo Office", ItemNames.DIVIDER.value)
+    connect("Goo Office", ItemNames.OFFICE_CHAIR.value)
+    connect("Goo Office", ItemNames.OFFICE_DESK.value)
+    connect("Goo Office", ItemNames.GOO_MACHINE.value)
+    
+    connect("THE MACHINE", "Beenies Ascension")
+    connect("Beenies Ascension", ItemNames.PRIESTESS.value)
+    
+    connect("The Process", "Patrick's Secret Place")
+    connect("Patrick's Secret Place", ItemNames.PATRICK_OHARA.value)
+    
+    ## Village Cluster
+    connect("Dumpster", "Village Cluster", Has("Village Cluster"))
+    
+    connect("Village Cluster", "Blimbo Village")
+    connect("Blimbo Village", ItemNames.MOAI.value)
+    connect("Blimbo Village", ItemNames.MINES_KEY.value, Has("Progressive Mystical Dumbbell", count=2) | (HasAny(*VEHICLES) & OutOfLogic("Can move Patrick O'Hara out of the cow pen with a vehicle")))
+    connect("Blimbo Village", ItemNames.CONSTRUCTION_SIGN.value, HasAny(*GOOD_VEHICLES))
+    connect("Blimbo Village", ItemNames.CONSTRUCTION_SIGN_SPIN.value, HasAny(*GOOD_VEHICLES))
+    connect("Blimbo Village", ItemNames.TOASTIE.value, HasAny(*GOOD_VEHICLES))
+    connect("Blimbo Village", ItemNames.CRACKHEAD.value)
+    connect("Blimbo Village", ItemNames.WINDMILL.value)
+    connect("Blimbo Village", ItemNames.PATRICK_OHARA.value)
+    connect("Blimbo Village", ItemNames.BLIMBO_SIGN.value)
+    connect("Blimbo Village", ItemNames.OUGHAM_STONE.value)
+    connect("Blimbo Village", ItemNames.COW.value)
+    connect("Blimbo Village", ItemNames.CHEESE.value)
+    connect("Blimbo Village", ItemNames.GAS_DRUM.value)
+    connect("Blimbo Village", ItemNames.DOOR.value)
+    
+    connect("Blimbo Village", "Driving Test", HasAny(*VEHICLES))
+    connect("Driving Test", ItemNames.BRICK.value)
+    
+    connect("Driving Test", "Cricket Field")
+    connect("Cricket Field", ItemNames.MOAI.value)
+    connect("Cricket Field", ItemNames.CRICKET_BAT.value)
+    connect("Cricket Field", ItemNames.CRICKET.value)
+    
+    connect("Blimbo Village", "Petrol Station", CanReachLocation(f"Store {ItemNames.DOOR.value}") | HasAny(*DUMPSTER_VEHICLES))
+    connect("Petrol Station", ItemNames.GACHA_MACHINE.value)
+    connect("Petrol Station", ItemNames.BURGAR.value, HasAny(*DUMPSTER_VEHICLES)) # TODO: ADD THIS INTO THE MOD, DOESN'T HAVE AN ID
+    connect("Petrol Station", ItemNames.GUN.value)
+    connect("Petrol Station", ItemNames.BEENIE_BOX.value)
+    connect("Petrol Station", ItemNames.PLIMBO.value)
+    connect("Petrol Station", ItemNames.GAS_DRUM.value)
+    connect("Petrol Station", ItemNames.COFFEE_SHOP.value)
+    connect("Petrol Station", ItemNames.KETTLE_BLIMBO.value)
+    connect("Petrol Station", ItemNames.BENCH.value)
+    connect("Petrol Station", ItemNames.KNIFE.value)
+    connect("Petrol Station", ItemNames.BOMB.value)
+    connect("Petrol Station", ItemNames.GAS_PUMPO.value)
+    connect("Petrol Station", ItemNames.BINOCULBLO.value)
+    connect("Petrol Station", ItemNames.POLICE_CAR.value)
+    connect("Petrol Station", ItemNames.OUTDOOR_CHAIR.value)
+    connect("Petrol Station", ItemNames.LIGHTNING_ROD.value)
+    
+    connect("Blimbo Village", "the forest")
+    connect("the forest", ItemNames.HERMIT_CAN.value)
+    connect("the forest", ItemNames.BARREL.value)
+    
+    connect("Blimbo Village", "Bildal Mines", Has(ItemNames.MINES_KEY.value) | OutOfLogic("Mines can be clipped into without Old Ass Rusty Ass Key"))
+    connect("Bildal Mines", ItemNames.BOINGLER_CAT.value)
+    connect("Bildal Mines", ItemNames.PICKAXE.value)
+    connect("Bildal Mines", ItemNames.BROKEN_WALL.value, Has(ItemNames.PICKAXE.value))
+    connect("Bildal Mines", ItemNames.MICHI_CAT.value, Has(ItemNames.PICKAXE.value))
+    connect("Bildal Mines", ItemNames.PATRICK_OHARA.value, Has(ItemNames.PICKAXE.value))
+    
+    connect("Bildal Mines", "Garden World", Has(ItemNames.PICKAXE.value))
+    connect("Garden World", ItemNames.LOGAN_LEFT.value)
+    connect("Garden World", ItemNames.LOGAN_RIGHT.value)
+    connect("Garden World", ItemNames.PATRICK_OHARA.value)
+    connect("Garden World", ItemNames.FLOWIAN.value)
+    connect("Garden World", ItemNames.RADIO_BLIMBO.value)
+    connect("Garden World", ItemNames.PAWN.value)
+    connect("Garden World", ItemNames.ROOK.value)
+    connect("Garden World", ItemNames.BISHOP.value)
+    connect("Garden World", ItemNames.QUEEN.value)
+    connect("Garden World", ItemNames.KING.value)
+    
+    connect("Garden World", "Mikk Barge",
+        Has(ItemNames.FLOWIAN.value,
+        options=[OptionFilter(LughQuestLocking, LughQuestLocking.option_true)],
+        filtered_resolution=True))
+    connect("Mikk Barge", ItemNames.FISH.value)
+    connect("Mikk Barge", ItemNames.MIKK_MASSIVE.value)
+    
+    ## Trasco Cluster
+    connect("Dumpster", "Trasco Cluster", Has("Trasco Cluster"))
+    connect("Trasco Cluster", "Trasco Carpark")
+    connect("Trasco Carpark", ItemNames.MOAI.value)
+    connect("Trasco Carpark", ItemNames.STREET_LIGHT.value)
+    connect("Trasco Carpark", ItemNames.RADIO.value)
+    connect("Trasco Carpark", ItemNames.CRAYON.value)
+    connect("Trasco Carpark", ItemNames.CHEESE.value)
+    connect("Trasco Carpark", ItemNames.TROLLEY.value)
+    connect("Trasco Carpark", ItemNames.TRASCO_SIGN.value)
+    connect("Trasco Carpark", ItemNames.FRIDGE.value)
+    connect("Trasco Carpark", ItemNames.FRIDGE_KEY.value, HasAny(*GOOD_VEHICLES))
+    connect("Trasco Carpark", ItemNames.CONSTRUCTION_SIGN.value, HasAny(*GOOD_VEHICLES))
+    connect("Trasco Carpark", ItemNames.CONSTRUCTION_SIGN_SPIN.value, HasAny(*GOOD_VEHICLES))
+    connect("Trasco Carpark", ItemNames.OUGHAM_STONE.value, HasAny(*GOOD_VEHICLES))
+    connect("Trasco Carpark", ItemNames.TOASTIE.value, HasAny(*GOOD_VEHICLES) & Has("Car Boost Upgrade"))
+    connect("Trasco Carpark", ItemNames.TORCH.value, HasAny(*GOOD_VEHICLES) & Has("Car Boost Upgrade"))     # Piss Shrine
+    connect("Trasco Carpark", ItemNames.CD_PLAYER.value, HasAny(*GOOD_VEHICLES) & Has("Car Boost Upgrade")) # Piss Shrine
+    
+    connect("Trasco Carpark", "FRIDGE WORLD", HasAny(*VEHICLES) & Has(ItemNames.FRIDGE_KEY.value))
+    connect("FRIDGE WORLD", ItemNames.MILK_KLUBNIKA.value)
+    
+    ## City Cluster
+    connect("Dumpster", "City Cluster", Has("City Cluster"))
+    connect("City Cluster", "Blimbo City")
+    connect("Blimbo City", ItemNames.STREET_LIGHT.value)
+    connect("Blimbo City", ItemNames.BEENIE_STATUE.value)
+    connect("Blimbo City", ItemNames.COFFEE_SHOP.value)
+    connect("Blimbo City", ItemNames.KETTLE_BLIMBO.value)
+    connect("Blimbo City", ItemNames.RADIATOR_BLIMBO.value)
+    connect("Blimbo City", ItemNames.FLOWER_BLIMBO.value)
+    connect("Blimbo City", ItemNames.BLIMBO_CITY_SIGN.value)
+    connect("Blimbo City", ItemNames.BENCH.value)
+    connect("Blimbo City", ItemNames.EVIL_RACCOON.value)
+    connect("Blimbo City", ItemNames.NAKED_FELLA.value)
+    connect("Blimbo City", ItemNames.BIN.value)
+    connect("Blimbo City", ItemNames.MOAI.value, HasAny(*GOOD_VEHICLES))
+    connect("Blimbo City", ItemNames.CRAYON.value, HasAny(*GOOD_VEHICLES))
+    connect("Blimbo City", ItemNames.PLIMBO.value, HasAny(*GOOD_VEHICLES))
+    connect("Blimbo City", ItemNames.SMOKER.value, HasAny(*GOOD_VEHICLES))
+    connect("Blimbo City", ItemNames.CHEESE.value, HasAny(*GOOD_VEHICLES))
+    connect("Blimbo City", ItemNames.COFFEE_CUP.value, HasAny(*GOOD_VEHICLES))
+    connect("Blimbo City", ItemNames.FRIEND_MARTIN.value, HasAny(*GOOD_VEHICLES))
+    connect("Blimbo City", ItemNames.KNIFE.value, HasAny(*GOOD_VEHICLES))
+    connect("Blimbo City", ItemNames.SUITCASE.value, HasAny(*GOOD_VEHICLES))
+    connect("Blimbo City", ItemNames.PATRICK_O_BOBBLE.value, HasAny(*GOOD_VEHICLES))
+    connect("Blimbo City", ItemNames.DICEBLO.value, HasAny(*GOOD_VEHICLES))
+    connect("Blimbo City", ItemNames.TITO.value, HasAny(*GOOD_VEHICLES))
+    connect("Blimbo City", ItemNames.APPLE.value, HasAny(["Kei Truck Vehicle", "Tony Vehicle"])) # This requires dumpster vehicles but not fork
+    connect("Blimbo City", ItemNames.BELL.value, HasAny(*GOOD_VEHICLES) & HasAny("Car Toaster Upgrade", "Car Boost Upgrade"))
+    connect("Blimbo City", ItemNames.YOLKY.value, HasAny(*GOOD_VEHICLES))
+    connect("Blimbo City", ItemNames.TOASTIE.value, HasAny(*GOOD_VEHICLES) & Has("Car Boost Upgrade"))
+    
     connect("Blimbo City", "Pub")
-    connect("Blimbo City", "Purgatory")
-    connect("Blimbo City", "The Forklift Problem")
-    connect("Blimbo City", "BLMB Reactor Core", items(act4_threshold) & Has("Progressive Cooling Rod", 1))
-
-    # --- Act 4 (Act 4 items + Kei Truck) ---
-    connect("BLMB Reactor Core", "Messed Up Canyon", items(act4_threshold) & Has("Progressive Cooling Rod", 1))
-    connect("Messed Up Canyon", "Pharmacy")
-    connect("Messed Up Canyon", "The Desert")
-    connect("Messed Up Canyon", "The Well of Knowledge")
-    connect("Messed Up Canyon", "Cliffs of Nowher")
-    connect("Messed Up Canyon", "Da Dryyyy Zoooone",
-            Has("Anti Sads") if world.options.lugh_quest_locking else None)
-    connect("Messed Up Canyon", "Municipal Wastes")
-
-    # --- The Gully (3 Prog Cooling Rods needed) ---
-    connect("Messed Up Canyon", "The Gully", Has("Progressive Cooling Rod", 3) | OutOfLogic("The Gully is accessible with just Kei Truck"))
+    connect("Pub", ItemNames.PINT.value)
+    
+    connect("Blimbo City", "PURGATORY")
+    connect("PURGATORY", ItemNames.BUISNESS_MAN.value)
+    connect("PURGATORY", ItemNames.MY_FAVORITE_CHAIR.value)
+    
+    connect("Blimbo City", "The Forklift Problem", HasAny(*GOOD_VEHICLES))
+    connect("The Forklift Problem", ItemNames.BRICK.value)
+    connect("The Forklift Problem", ItemNames.ROBIN.value)
+    
+    connect("Blimbo City", "BLMB Reactor Core", HasAny(*GOOD_VEHICLES))
+    connect("BLMB Reactor Core", ItemNames.DEMON_CORE.value)
+    connect("BLMB Reactor Core", ItemNames.RADIO_BLIMBO.value)
+    connect("BLMB Reactor Core", ItemNames.COOLING_ROD.value)
+    connect("BLMB Reactor Core", ItemNames.WARNING_BLIMBO.value)
+    
+    

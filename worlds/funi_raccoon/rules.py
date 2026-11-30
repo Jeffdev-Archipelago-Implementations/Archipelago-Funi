@@ -251,11 +251,6 @@ def set_all_location_rules(world: FuniRaccoonWorld) -> None:
     rule("Store Patrick O'Hara",
          Has("Progressive Mystical Dumbbell", 2) & (Has("Goo") | (items(world.options.act3_threshold.value) & Has("Kei Truck"))))
 
-    # Crisps Undying Love requires the unregistered firearm to be available.
-    rule("Store Crisps Undying Love",
-         Has("Progressive Mystical Dumbbell", _DUMBBELL_REQUIREMENTS["Store Crisps Undying Love"])
-         & Has("unregistered firearm"))
-
     # Evil Fish is out of logic before Goo; normal logic requires Goo to store it
     rule("Store Evil Fish", Has("Goo") | OutOfLogic("Evil Fish storable without Goo"))
 
