@@ -12,8 +12,6 @@ if TYPE_CHECKING:
     
 BASE_ID = 1000
 
-# TODO: ADD THE GOLD BAR FROM THE MINES
-
 LOCATION_NAME_TO_ID = {
     f"Store {ItemNames.MOAI.value}":                     BASE_ID + ItemIds.MOAI,
     f"Store {ItemNames.STREET_LIGHT.value}":             BASE_ID + ItemIds.STREET_LIGHT,
@@ -179,20 +177,20 @@ LOCATION_NAME_TO_ID = {
     f"Store {ItemNames.GACHA_MACHINE.value}":            BASE_ID + ItemIds.GACHA_MACHINE,
     f"Store {ItemNames.BURGAR.value}":                   BASE_ID + ItemIds.BURGAR,
     
-    "Get 1000 Score with Kei Truck":                     2001,
-    "Get 2000 Score with Kei Truck":                     2002,
-    "Get 3000 Score with Kei Truck":                     2003,
-    "Get 4000 Score with Kei Truck":                     2004,
-    "Get 5000 Score with Kei Truck":                     2005,
+    "Get 1000 Score with a Vehicle":                     2001,
+    "Get 2000 Score with a Vehicle":                     2002,
+    "Get 3000 Score with a Vehicle":                     2003,
+    "Get 4000 Score with a Vehicle":                     2004,
+    "Get 5000 Score with a Vehicle":                     2005,
  
     "Eat Mystical Dumbbell - Act 1":                     3001,
     "Eat Mystical Dumbbell - Act 2":                     3002,
     "Eat Mystical Dumbbell - Act 3":                     3003,
     "Eat Mystical Dumbbell - Act 4":                     3004,
  
-    "Purchase Kei Truck Radio":                          4001,
-    "Purchase Kei Truck Toaster":                        4002,
-    "Purchase Kei Truck Boost":                          4003,
+    "Purchase Car Radio Upgrade":                        4001,
+    "Purchase Car Toaster Upgrade":                      4002,
+    "Purchase Car Boost Upgrade":                        4003,
  
     "Find Sun Hat":                                      6001,
     "Find Sombrero":                                     6002,
@@ -256,7 +254,7 @@ LOCATION_NAME_TO_ID = {
     "Desert: Euro in BLMB nuclear reactor":              8046,
     "Brazil: Euro on middle hill":                       8047,
     "Hat Store: Euro reward after saving Toastie":       8048,
-    # TODO: ADD THE GOLD BAR FROM BILDAL MINES
+    "Bildal Mines: Euro gold bar from pickaxe mining":   8049,
  
     # --- Random Extras --- 
     "Complete Behrman Speedway in under 1 minute":       9001,
@@ -264,33 +262,161 @@ LOCATION_NAME_TO_ID = {
     "Unlock Horse Vehicle":                              9003,
 }
 
-# Stored dumpster items are their own regions in regions.py, and are made there
+# All non-store regions and their locations
 REGION_LOCATIONS: dict[str, list[str]] = {
-    "Rackheath Cluster": [
+    ## Things that are in multiple places just go into Dumpster region
+    "Dumpster": [
+        "Purchase Car Radio Upgrade",
+        "Purchase Car Toaster Upgrade",
+        "Purchase Car Boost Upgrade",
+        "Get 1000 Score with a Vehicle",
+        "Get 2000 Score with a Vehicle",
+        "Get 3000 Score with a Vehicle",
+        "Get 4000 Score with a Vehicle",
+        "Get 5000 Score with a Vehicle",
     ],
-    "Norwich Cluster": [
+    
+    ## Norwich Cluster
+    "Norwich": [
+        "Find Sun Hat",
+        "Norwich: Euro at train station",
+        "Norwich: Euro at chicken farm island",
     ],
-    "Gym Cluster": [
+    "HAT STORE": [
+        "Hat Store: Euro reward after saving Toastie",
     ],
-    "Museum Cluster": [
+    "Chicken Farm": [
+        "Find Sombrero",
+        "Chicken Farm: Euro on pillar",
     ],
-    "RCS Cluster": [
+    "Behrman Speedway": [
+        "Complete Behrman Speedway in under 1 minute",
     ],
-    "Beenie HQ Cluster": [
+    "da Water Zone": [
+        "Eat Green Mystical Jewel",
+        "Water Zone: Euro under stairs underwater",
     ],
-    "Factory Cluster": [
+
+    ## Gym Cluster
+    "Behrman Gymnasium": [
+        "Eat Mystical Dumbbell - Act 1",
+        "Gym: Euro on roof with vending machine",
+        "Gym: Euro behind building",
+        "Gym: Euro at end of train tracks",
+        "Gym: Euro on bee sign under clouds",
     ],
-    "Village Cluster": [
+    "Tyre World": [
+        "Tyre: Euro on roof of entrance",
     ],
-    "Trasco Cluster": [
+
+    ## Museum Cluster
+    "Museum": [
+        "Find Top Hat",
     ],
-    "City Cluster": [
+    "Chamber": [
+        "Eat Mystical Dumbbell - Act 2",
     ],
-    "Canyon Cluster": [
+
+    ## RCS Cluster
+    "The Pão de Açucar (Brazil)": [
+        "Brazil: Euro on middle hill",
     ],
-    "Wastes Cluster": [
+
+    ## Beenie HQ Cluster
+    "Howth": [
+        "Eat Blue Mystical Jewel",
     ],
-    "Desert Cluster": [
+
+    ## Factory Cluster
+    "The Process": [
+        "Find Jester Hat",
+    ],
+    "Beenies Ascension": [
+        "Beenie Death: Euro behind cross",
+    ],
+
+    ## Village Cluster
+    "Blimbo Village": [
+        "Find Media Player Hat",
+        "Village: Euro on castle",
+    ],
+    "Petrol Station": [
+        "Unlock Horse Vehicle",
+    ],
+    "the forest": [
+        "Find Raccoon Hat",
+    ],
+    "Bildal Mines": [
+        "Bildal Mines: Euro gold bar from pickaxe mining",
+    ],
+    "Mikk Barge": [
+        "Eat Purple Mystical Jewel",
+    ],
+
+    ## Trasco Cluster
+    "Trasco Carpark": [
+        "Eat Mystical Dumbbell - Act 3",
+        "Trasco: Euro on edge wall 1",
+        "Trasco: Euro on edge wall 2",
+        "Trasco: Euro on edge wall 3",
+    ],
+
+    ## City Cluster
+    "Blimbo City": [
+        "City: Euro on watertower",
+        "City: Euro near boat on edge of city",
+        "City: Euro at Robin P. Bobin Store",
+        "City: Euro next to Robin P. Bobin Store",
+        "City: Euro near Guns stands",
+        "City: Euro under city on girders 1",
+        "City: Euro under city on girders 2",
+        "City: Euro under city on girders 3",
+        "City: Euro under city on girders 4",
+        "City: Euro near cheese wheel",
+    ],
+    "Pub": [
+        "Find Patty Hat",
+    ],
+    "The Forklift Problem": [
+        "Unlock Tony/Fork Vehicle",
+    ],
+
+    ## Canyon Cluster
+    "Canyon": [
+        "Canyon: Euro on edge of canyon",
+    ],
+
+    ## Wastes Cluster
+    "Municipal Wastes": [
+        "Eat Mystical Dumbbell - Act 4",
+        "Wastes: Euro on top of breakfast building",
+        "Wastes: Euro on top of chinese building",
+        "Wastes: Euro on lower end of chinese building",
+        "Wastes: Euro on sad therapy sign building",
+        "Wastes: Euro nearby mystical dumbbell in flowers",
+        "Wastes: Euro on road edge",
+        "Wastes: Euro on dead blimbos building",
+    ],
+
+    ## Desert Cluster
+    "The Desert": [
+        "Find Fridge Crown",
+        "Desert: Euro on tilted building",
+        "Desert: Euro in moai head pool 1",
+        "Desert: Euro in moai head pool 2",
+        "Desert: Euro in moai head pool 3",
+        "Desert: Euro in moai head pool 4",
+        "Desert: Euro in moai head pool 5",
+        "Desert: Euro in moai head pool 6",
+        "Desert: Euro on pillar near MFC",
+        "Desert: Euro on yellow house roof in fridge land",
+        "Desert: Euro in New Buisness HQ",
+        "Desert: Euro on top of fridge land skull",
+        "Desert: Euro on blue house roof in fridge land",
+        "Desert: Euro in BLMB nuclear reactor",
+    ],
+    "da Dry Zone": [
+        "Eat Red Mystical Jewel",
     ],
 }
 
@@ -303,7 +429,6 @@ def get_location_names_with_ids(location_names: list[str]) -> dict[str, int | No
     return {location_name: LOCATION_NAME_TO_ID[location_name] for location_name in location_names}
 
 
-_STORE_LOCATIONS = {n for n, i in LOCATION_NAME_TO_ID.items() if 1001 <= i <= 1999}
 _EURO_LOCATIONS  = {n for n, i in LOCATION_NAME_TO_ID.items() if 8001 <= i <= 8999}
 _GEM_LOCATIONS   = {n for n, i in LOCATION_NAME_TO_ID.items() if 7001 <= i <= 7999}
 _HAT_LOCATIONS   = {n for n, i in LOCATION_NAME_TO_ID.items() if 6001 <= i <= 6999}
@@ -341,7 +466,7 @@ def create_regular_locations(world: FuniRaccoonWorld) -> None:
 
 
 def create_events(world: FuniRaccoonWorld) -> None:
-    canyon_cluster = world.get_region("Canyon Cluster")
-    canyon_cluster.add_event(
+    gully_region = world.get_region("The Gully")
+    gully_region.add_event(
         "Victory", "Victory", location_type=FuniRaccoonLocation, item_type=items.FuniRaccoonItem
     )

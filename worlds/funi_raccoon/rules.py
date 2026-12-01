@@ -5,10 +5,11 @@ from typing import TYPE_CHECKING, override
 
 from BaseClasses import CollectionState
 from NetUtils import JSONMessagePart
-from rule_builder.rules import CanReachRegion, Has, HasFromList, Rule
+from rule_builder.rules import CanReachRegion, Has, HasAny, Rule, CanReachLocation
 
-from .items import ITEM_NAME_TO_ID
-from .locations import LOCATION_NAME_TO_ID
+from .items import GOOD_VEHICLES, VEHICLES
+from .locations import REGION_LOCATIONS
+from .data import ItemNames
 
 
 if TYPE_CHECKING:
@@ -31,7 +32,7 @@ class OutOfLogic(Rule["FuniRaccoonWorld"], game="Funi Raccoon Game"):
 
         @override
         def item_dependencies(self):
-            yield self.glitches_item_name, self.player
+            return {self.glitches_item_name: {id(self)}}
 
         @override
         def explain_json(self, state: CollectionState | None = None) -> list[JSONMessagePart]:
@@ -49,130 +50,125 @@ class OutOfLogic(Rule["FuniRaccoonWorld"], game="Funi Raccoon Game"):
             description=self.description,
         )
 
-# Items that have a "Store X" dumpster location. Store location IDs follow the pattern
-# location_id == item_id + 1000, so this excludes Euros, strength upgrades, truck
-# upgrades, and anything else that isn't deposited at the dumpster.
-_STORE_LOCATION_IDS = {loc_id for loc_id in LOCATION_NAME_TO_ID.values() if 1001 <= loc_id <= 1999}
-DUMPSTER_ITEMS = [
-    name for name, item_id in ITEM_NAME_TO_ID.items()
-    if (item_id + 1000) in _STORE_LOCATION_IDS
-]
-# The Kei Truck has no "Store Kei Truck" location but still counts toward the
-# dumpster item score in-game.
-DUMPSTER_ITEMS.append("Kei Truck")
+DUMPSTER_ITEMS = ["Dumpster Item"]
+EXIT_GYM_ROOM_RULE = Has("Progressive Mystical Dumbbell", count=1) | (
+    CanReachRegion("Norwich Cluster") & OutOfLogic("Can use Llama to get up out of first Gym room"))
 
-# Progressive Mystical Dumbbell requirements per store location.
 # TINY (weight 1) items have no requirement and are omitted.
 # SMALL=1, MEDIUM=2, HEAVY=3, CHUNKY=4.
 _DUMBBELL_REQUIREMENTS: dict[str, int] = {
-    # SMALL (weight 2) — requires 1 dumbbell
-    "Store Dumbbell":                            1,
-    "Store Vending Machine (accepts doubloons)": 1,
-    "Store Washing Machine":                     1,
-    "Store Paracetamol 650mg":                   1,
-    "Store Heavy Stone Torch":                   1,
-    "Store Sign":                                1,
-    "Store Pirate":                              1,
-    "Store Pirate 2":                            1,
-    "Store Pirate 3":                            1,
-    "Store Feral Dog":                           1,
-    "Store Buisness Man":                        1,
-    "Store Beenie, Our Savior":                  1,
-    "Store Crisp":                               1,
-    "Store My Favourite Chair":                  1,
-    "Store Blimbo Village Sign":                 1,
-    "Store Papa Tyre":                           1,
-    "Store Broken Truck":                        1,
-    "Store CHEESE":                              1,
-    "Store Trolley":                             1,
-    "Store Folding Chair":                       1,
-    "Store Pickaxe":                             1,
-    "Store Fone":                                1,
-    "Store Coffee Cup":                          1,
-    "Store Cheeky Pint":                         1,
-    "Store CD Player":                           1,
-    "Store Anti Sads":                           1,
-    "Store Old Sign":                            1,
-    "Store Warning Sign":                        1,
-    "Store Priestess":                           1,
-    "Store Beenie Saves The Orphans":            1,
-    "Store Milk Klubnika":                       1,
-    "Store Wriks Celler":                        1,
-    "Store Door":                                1,
-    "Store Goo Container":                       1,
-    "Store Cheese Wife":                         1,
-    "Store Outdoor Chair":                       1,
-    # MEDIUM (weight 3) — requires 2 Dumbbell
-    "Store Crack Head":                          2,
-    "Store Patrick O'Hara":                      2,
-    "Store Microwave":                           2,
-    "Store Crisps Undying Love":                 2,
-    'Store "Cow"':                               2,
-    "Store Gas Drum":                            2,
-    "Store Smoker":                              2,
-    "Store Radiator":                            2,
-    "Store Bench":                               2,
-    "Store Bin":                                 2,
-    "Store Knifedog":                            2,
-    "Store Suitcase":                            2,
-    "Store Flowian":                             2,
-    "Store Bell Boy":                            2,
-    "Store Demon Core":                          2,
-    "Store Gas Pumpo":                           2,
-    "Store Radio Blimbo":                        2,
-    "Store Manhole Cover":                       2,
-    "Store Eel Can":                             2,
-    "Store Barrel":                              2,
-    "Store BookBlo":                             2,
-    "Store Fridge":                              2,
-    "Store Fridgling":                           2,
-    "Store Leeches!":                            2,
-    "Store Chairapist":                          2,
-    "Store Real Gym":                            2,
-    "Store Patrice":                             2,
-    "Store Office Chair":                        2,
-    "Store Desk":                                2,
-    "Store Lightning Rod":                       2,
-    "Store Robin P. Bobin":                      2,
-    # HEAVY (weight 4) — requires 3 Dumbbell
-    "Store Windmill":                            3,
-    "Store Ougham Stone":                        3,
-    "Store Coffee Shop (closed)":                3,
-    "Store Police Car":                          3,
-    "Store Trasco Sign":                         3,
-    "Store Mikk Masive Sign":                    3,
-    "Store Factory Sign":                        3,
-    # CHUNKY (weight 5) — requires all 4 Dumbbell
-    "Store Gym":                                 4,
-    "Store Belgium Waffle":                      4,
-    "Store Friend Martin Friendship Statue":     4,
-    "Store Blimbo City Sign":                    4,
+    # SMALL (weight 2)
+    f"Store {ItemNames.FUN_BELLS.value}":             1,
+    f"Store {ItemNames.VENDING_MACHINE.value}":       1,
+    f"Store {ItemNames.WASHING_MACHINE.value}":       1,
+    f"Store {ItemNames.PARACETAMOL.value}":           1,
+    f"Store {ItemNames.TORCH.value}":                 1,
+    f"Store {ItemNames.SIGN.value}":                  1,
+    f"Store {ItemNames.PIRATE_1.value}":              1,
+    f"Store {ItemNames.PIRATE_2.value}":              1,
+    f"Store {ItemNames.PIRATE_3.value}":              1,
+    f"Store {ItemNames.FERAL_DOG.value}":             1,
+    f"Store {ItemNames.BUISNESS_MAN.value}":          1,
+    f"Store {ItemNames.BEENIE_STATUE.value}":         1,
+    f"Store {ItemNames.CRISP.value}":                 1,
+    f"Store {ItemNames.MY_FAVORITE_CHAIR.value}":     1,
+    f"Store {ItemNames.BLIMBO_SIGN.value}":           1,
+    f"Store {ItemNames.PAPA_TYRE.value}":             1,
+    f"Store {ItemNames.BROKEN_TRUCK.value}":          1,
+    f"Store {ItemNames.CHEESE.value}":                1,
+    f"Store {ItemNames.TROLLEY.value}":               1,
+    f"Store {ItemNames.FOLDING_CHAIR.value}":         1,
+    f"Store {ItemNames.PICKAXE.value}":               1,
+    f"Store {ItemNames.FONE_BLIMBO.value}":           1,
+    f"Store {ItemNames.COFFEE_CUP.value}":            1,
+    f"Store {ItemNames.PINT.value}":                  1,
+    f"Store {ItemNames.CD_PLAYER.value}":             1,
+    f"Store {ItemNames.ANTI_SADS.value}":             1,
+    f"Store {ItemNames.OLD_STATION_SIGN.value}":      1,
+    f"Store {ItemNames.WARNING_SIGN.value}":          1,
+    f"Store {ItemNames.PRIESTESS.value}":             1,
+    f"Store {ItemNames.BEENIE_SAVES_THE_KIDS.value}": 1,
+    f"Store {ItemNames.MILK_KLUBNIKA.value}":         1,
+    f"Store {ItemNames.WRIKS_CELLAR.value}":          1,
+    f"Store {ItemNames.DOOR.value}":                  1,
+    f"Store {ItemNames.GOO_MACHINE.value}":           1,
+    f"Store {ItemNames.CHEESE_WOMAN.value}":          1,
+    f"Store {ItemNames.OUTDOOR_CHAIR.value}":         1,
+    # MEDIUM (weight 3)
+    f"Store {ItemNames.CRACKHEAD.value}":             2,
+    f"Store {ItemNames.PATRICK_OHARA.value}":         2,
+    f"Store {ItemNames.MICROWAVE.value}":             2,
+    f"Store {ItemNames.UNDYING_LOVE.value}":          2,
+    f"Store {ItemNames.COW.value}":                   2,
+    f"Store {ItemNames.GAS_DRUM.value}":              2,
+    f"Store {ItemNames.SMOKER.value}":                2,
+    f"Store {ItemNames.RADIATOR_BLIMBO.value}":       2,
+    f"Store {ItemNames.BENCH.value}":                 2,
+    f"Store {ItemNames.BIN.value}":                   2,
+    f"Store {ItemNames.KNIFE.value}":                 2,
+    f"Store {ItemNames.SUITCASE.value}":              2,
+    f"Store {ItemNames.FLOWIAN.value}":               2,
+    f"Store {ItemNames.BELL.value}":                  2,
+    f"Store {ItemNames.DEMON_CORE.value}":            2,
+    f"Store {ItemNames.GAS_PUMPO.value}":             2,
+    f"Store {ItemNames.RADIO_BLIMBO.value}":          2,
+    f"Store {ItemNames.MANHOLE_COVER.value}":         2,
+    f"Store {ItemNames.HERMIT_CAN.value}":            2,
+    f"Store {ItemNames.BARREL.value}":                2,
+    f"Store {ItemNames.BOOKBLO.value}":               2,
+    f"Store {ItemNames.FRIDGE.value}":                2,
+    f"Store {ItemNames.FRIDGLING.value}":             2,
+    f"Store {ItemNames.LEECHES.value}":               2,
+    f"Store {ItemNames.CHAIRAPIST.value}":            2,
+    f"Store {ItemNames.FAKE_GYM.value}":              2,
+    f"Store {ItemNames.GOLDEN_MONKEY.value}":         2,
+    f"Store {ItemNames.OFFICE_CHAIR.value}":          2,
+    f"Store {ItemNames.OFFICE_DESK.value}":           2,
+    f"Store {ItemNames.LIGHTNING_ROD.value}":         2,
+    f"Store {ItemNames.ROBIN.value}":                 2,
+    # HEAVY (weight 4)
+    f"Store {ItemNames.WINDMILL.value}":              3,
+    f"Store {ItemNames.OUGHAM_STONE.value}":          3,
+    f"Store {ItemNames.COFFEE_SHOP.value}":           3,
+    f"Store {ItemNames.POLICE_CAR.value}":            3,
+    f"Store {ItemNames.TRASCO_SIGN.value}":           3,
+    f"Store {ItemNames.MIKK_MASSIVE.value}":          3,
+    f"Store {ItemNames.BEENIE_FACTORY_SIGN.value}":   3,
+    # CHUNKY (weight 5)
+    f"Store {ItemNames.GYM.value}":                   4,
+    f"Store {ItemNames.WAFFLE.value}":                4,
+    f"Store {ItemNames.FRIEND_MARTIN.value}":         4,
+    f"Store {ItemNames.BLIMBO_CITY_SIGN.value}":      4,
 }
-
-
-def items(count: int) -> HasFromList:
-    """Rule: player has deposited at least `count` collectible items."""
-    return HasFromList(*DUMPSTER_ITEMS, count=count)
 
 
 def _goal_rule(world: FuniRaccoonWorld):
     goals = world.options.goal.value
+
+    # Every goal finishes at the Gully
+    gully_core_access = CanReachRegion("The Gully") & HasAny(*VEHICLES)
+    all_cooling_rods = Has("Progressive Cooling Rod", 3)
+    all_dumpster_items = Has("Dumpster Item", world.options.dumpster_items.value)
+    orb_goal = all_cooling_rods & all_dumpster_items & Has(ItemNames.ORB.value) & gully_core_access
+    museum_goal = all_cooling_rods & all_dumpster_items & Has(ItemNames.WAFFLE.value) & Has("Progressive Mystical Dumbbell", 4) & Has("Dumpster Item", world.options.dumpster_items.value) & CanReachRegion("Museum Cluster") & gully_core_access
+    fellowship_goal = all_cooling_rods & all_dumpster_items & Has(ItemNames.PRIESTESS.value) & Has(ItemNames.GREENIE.value) & CanReachRegion(ItemNames.GREENIE.value) & gully_core_access
+    lugh_goal = all_dumpster_items & Has("Progressive Mystical Jewel", 4) & CanReachRegion("The Gully") # Doesn't require reaching the core of the gully
+
     rules = []
     if "orb" in goals:
-        rules.append(Has("Progressive Cooling Rod", 3) & Has("Orb") & Has("Kei Truck") & items(world.options.act4_threshold.value))
+        rules.append(orb_goal)
     if "museum" in goals:
-        rules.append(Has("Progressive Cooling Rod", 3) & Has("Belgium Waffle") & Has("Kei Truck") & Has("Progressive Mystical Dumbbell", 4) & items(100))
+        rules.append(museum_goal)
     if "fellowship" in goals:
-        rules.append(Has("Priestess") & Has("GREENISH ABOMINATION") & Has("Kei Truck") & Has("Progressive Cooling Rod", 3) & items(world.options.act4_threshold.value))
+        rules.append(fellowship_goal)
     if "lugh" in goals:
-        rules.append(Has("Progressive Mystical Jewel", 4) & Has("Kei Truck") & items(world.options.act4_threshold.value))
+        rules.append(lugh_goal)
     if not rules:
-        return Has("Progressive Cooling Rod", 3) & Has("Orb") & Has("Kei Truck") & items(world.options.act4_threshold.value)
+        return orb_goal
     result = rules[0]
     for r in rules[1:]:
         result = result & r
     return result
-
 
 def set_all_rules(world: FuniRaccoonWorld) -> None:
     set_all_location_rules(world)
@@ -195,100 +191,43 @@ def set_all_location_rules(world: FuniRaccoonWorld) -> None:
     for loc_name in _DUMBBELL_REQUIREMENTS:
         rule(loc_name, weight(loc_name))
 
-    rule("Store Fridge", CanReachRegion("Brazil") | (CanReachRegion("Trasco Carpark") & weight("Store Fridge")))
+    # Fridge doesn't need any dumbbells if you get it from Brazil
+    rule(f"Store {ItemNames.FRIDGE.value}", weight(f"Store {ItemNames.FRIDGE.value}") | CanReachRegion("The Pão de Açucar (Brazil)"))
 
-    rule("Store Radio Blimbo",
-         weight("Store Radio Blimbo") & (CanReachRegion("Garden World") | CanReachRegion("BLMB Reactor Core")))
-
-    rule("Store Street Lamp", CanReachRegion("Howth") | CanReachRegion("Petrol Station"))
-
-    rule("Store Fan", CanReachRegion("Da Waaaater Zoooone") | CanReachRegion("Goo Office"))
-
-    rule("Store Plimbo", CanReachRegion("Blimbo Village") | CanReachRegion("Underground Metro"))
-
-    # Store Windmill sits in Fields but is also in Blimbo Village
-    rule("Store Windmill",
-         weight("Store Windmill")
-         & (CanReachRegion("Fields") | CanReachRegion("Blimbo Village")))
-
-    # Crack Head normally needs 2 dumbbells, but breaking him lets you store him early
-    rule("Store Crack Head",
-         weight("Store Crack Head")
+    rule(f"Store {ItemNames.CRACKHEAD.value}",
+         weight(f"Store {ItemNames.CRACKHEAD.value}")
          | OutOfLogic("Crack Head can be broken and stored without dumbbells"))
 
-    # Bell Boy additionally requires the Kei Truck Toaster (on top of its weight rule)
-    rule("Store Bell Boy", weight("Store Bell Boy") & HasFromList("Kei Truck Toaster", "Kei Truck Boost", count=1))
+    for number in range(1, 7):
+        rule(f"Desert: Euro in moai head pool {number}",
+             HasAny(*GOOD_VEHICLES) & Has("Car Toaster Upgrade") & Has("Car Boost Upgrade"))
 
-    # The moai head euros are logically gated behind both Kei Truck upgrades.
-    _moai_upgrade_rule = Has("Kei Truck") & Has("Kei Truck Toaster") & Has("Kei Truck Boost")
-    for moai_location in (
-        "Desert: Euro in moai head pool 1",
-        "Desert: Euro in moai head pool 2",
-        "Desert: Euro in moai head pool 3",
-        "Desert: Euro in moai head pool 4",
-        "Desert: Euro in moai head pool 5",
-        "Desert: Euro in moai head pool 6",
-    ):
-        rule(moai_location, _moai_upgrade_rule)
+    for gym_euro in ("Gym: Euro on roof with vending machine", "Gym: Euro behind building",
+                     "Gym: Euro on bee sign under clouds"):
+        rule(gym_euro, EXIT_GYM_ROOM_RULE)
 
-    rule("Store CD Player", Has("Kei Truck Boost") | OutOfLogic("CD Player Storeable without Kei Truck Boost"))
-
-    # Within Billdal Mines, Broken Wall also require the Pickaxe
-    rule("Store Broken Wall", Has("Pickaxe"))
-
-    # You need Beenie HQ access to store Michi Cat
-    rule("Store Michi Cat", items(world.options.act2_threshold.value))
-
-    # Gym Euro at end of train tracks requires Brob Energy; OOL sphere 1
+    # Gym Euro at end of train tracks requires Brob Energy, but can be reached out of logic without it
     rule("Gym: Euro at end of train tracks",
-         (Has("Brob Energy")) | OutOfLogic("Accessible without items"))
+         EXIT_GYM_ROOM_RULE & (Has(ItemNames.BROB_ENERGY.value) | OutOfLogic("Accessible without Brob Energy")))
 
-    # Behrman Speedway: normal logic needs Brob Energy + 4 Dumbbell
-    rule("Complete Behrman Speedway in under 1 minute",
-         (Has("Brob Energy") & Has("Progressive Mystical Dumbbell", 4)))
-    
-    # Patrick O'Hara requires Goo (inner Beenie HQ path) or Kei Truck + Blimbo Village access
-    rule("Store Patrick O'Hara",
-         Has("Progressive Mystical Dumbbell", 2) & (Has("Goo") | (items(world.options.act3_threshold.value) & Has("Kei Truck"))))
+    # Behrman Speedway also needs 4 dumbbells, which is handled by its region
+    rule("Complete Behrman Speedway in under 1 minute", Has(ItemNames.BROB_ENERGY.value))
 
-    # Evil Fish is out of logic before Goo; normal logic requires Goo to store it
-    rule("Store Evil Fish", Has("Goo") | OutOfLogic("Evil Fish storable without Goo"))
+    rule("Norwich: Euro at chicken farm island", Has(ItemNames.BROB_ENERGY.value))
 
-    # Funi Marketable Plushie requires Goo to reach
-    rule("Store Funi Marketable Plushie", Has("Goo"))
+    rule("Bildal Mines: Euro gold bar from pickaxe mining", Has(ItemNames.PICKAXE.value))
 
-    # Chicken Farm items require Chicken to collect (the Norwich euro in that region does not)
-    rule("Store Chicken",              Has("Chicken"))
-    rule("Find Sombrero",              Has("Chicken"))
-    rule("Chicken Farm: Euro on pillar", Has("Chicken"))
+    # These need the Chicken to collect
+    rule("Find Sombrero", Has(ItemNames.CHICKEN.value))
+    rule("Chicken Farm: Euro on pillar", Has(ItemNames.CHICKEN.value))
 
-    # Lughling requires Butterfly
-    rule("Store Lughling", Has("Butterfly"))
+    rule("Get 1000 Score with a Vehicle", HasAny(*VEHICLES))
+    for score in (2000, 3000, 4000, 5000):
+        rule(f"Get {score} Score with a Vehicle",
+             HasAny(*VEHICLES) & HasAny("Car Boost Upgrade", "Car Toaster Upgrade"))
 
-    # The Good Engine is only obtainable with the Tony vehicle and Kei Truck access
-    rule("Store Good Engine", Has("Tony Vehicle") & Has("Kei Truck"))
-
-    # Act 4 is required for Funi Raccoon Game Deluxe
-    rule("Store Funi Raccoon Game Deluxe",
-         Has("Kei Truck") & Has("Progressive Cooling Rod", 1) & items(world.options.act4_threshold.value))
-
-    # Gem Dumbbell Requirements
-    rule("Eat Red Mystical Jewel", Has("Progressive Mystical Dumbbell", 1))
-    rule("Eat Green Mystical Jewel", Has("Progressive Mystical Dumbbell", 1))
-    rule("Eat Blue Mystical Jewel",  Has("Progressive Mystical Dumbbell", 2))
-
-    # All Kei Truck Scores REQUIRE Kei Truck, and 2000-5000 requires kei truck boost/toaster
-    rule("Get 1000 Score with Kei Truck", Has("Kei Truck"))
-    
-    _truck_upgrade = HasFromList("Kei Truck Boost", "Kei Truck Toaster", count=1) & Has("Kei Truck")
-    for score_check in ("Get 2000 Score with Kei Truck", "Get 3000 Score with Kei Truck",
-                        "Get 4000 Score with Kei Truck", "Get 5000 Score with Kei Truck"):
-        rule(score_check, _truck_upgrade)
-        
-    # All of these hard require kei truck, because you need to be able to go to city to do infinite euro grinding
-    rule("Purchase Kei Truck Toaster", Has("Kei Truck"))
-    rule("Purchase Kei Truck Boost", Has("Kei Truck"))
-    rule("Purchase Kei Truck Radio", Has("Kei Truck"))
+    for upgrade in ("Radio", "Toaster", "Boost"):
+        rule(f"Purchase Car {upgrade} Upgrade", CanReachRegion("Blimbo City") | CanReachRegion("Canyon") | CanReachRegion("Blimbo Village"))
 
 
 def set_completion_condition(world: FuniRaccoonWorld) -> None:

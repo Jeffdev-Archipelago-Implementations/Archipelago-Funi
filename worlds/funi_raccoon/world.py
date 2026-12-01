@@ -23,34 +23,19 @@ class FuniRaccoonWorld(World):
     item_name_to_id = items.ITEM_NAME_TO_ID
     item_name_groups = {**items.ITEM_GROUPS, "Dumpster Items": rules.DUMPSTER_ITEMS}
 
-    origin_region_name = "Overworld"
+    origin_region_name = "Rackheath Cluster"
 
     ut_can_gen_without_yaml = True
     glitches_item_name: str = "out_of_logic"
         
     def generate_early(self) -> None:
+        if not self.options.goal.value:
+            if not self.options.goal.random_str:
+                raise OptionError(f"{self.player_name} must select at least one goal.")
+            self.options.goal.value = {self.random.choice(sorted(self.options.goal.valid_keys))}
+            
         if "lugh" in self.options.goal.value:
             self.options.gemsanity.value = True
-            
-        museum = self.options.museum_threshold.value
-        act2 = self.options.act2_threshold.value
-        act3 = self.options.act3_threshold.value
-        act4 = self.options.act4_threshold.value
-
-        if act2 <= museum:
-            act2 = museum + 5
-        if act3 <= act2:
-            act3 = act2 + 5
-        if act4 <= act3:
-            act4 = act3 + 5
-
-        max_dumpster_items = len(self.item_name_groups["Dumpster Items"])
-        if act4 > max_dumpster_items:
-            act4 = max_dumpster_items
-            
-        self.options.act2_threshold.value = act2
-        self.options.act3_threshold.value = act3
-        self.options.act4_threshold.value = act4
 
         re_gen_passthrough = getattr(self.multiworld, "re_gen_passthrough", {})
         if re_gen_passthrough and self.game in re_gen_passthrough:
@@ -89,7 +74,7 @@ class FuniRaccoonWorld(World):
             "goal":        sorted(self.options.goal.value),
             "current_map": self.origin_region_name,
             "options": {
-                **self.options.as_dict("eurosanity", "gemsanity", "hatsanity", "lugh_quest_locking", "trap_toggle", "museum_threshold", "act2_threshold", "act3_threshold", "act4_threshold", "color_rando"),
+                **self.options.as_dict("eurosanity", "gemsanity", "hatsanity", "lugh_quest_locking", "dumpster_items", "trap_percentage", "color_rando"),
                 "goal": sorted(self.options.goal.value),
             },
         }
@@ -97,3 +82,5 @@ class FuniRaccoonWorld(World):
     @staticmethod
     def interpret_slot_data(slot_data: dict[str, Any]) -> dict[str, Any]:
         return slot_data
+    
+    ## RANDOM TODO: ADD WRIKS CELLER TO THE ITEM LIST IN THE MUSEUM

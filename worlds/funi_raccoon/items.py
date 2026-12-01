@@ -203,7 +203,7 @@ class FuniRaccoonItem(Item):
 
 
 def get_random_filler_item_name(world: FuniRaccoonWorld) -> str:
-    if world.options.trap_toggle and world.random.randint(0, 2) == 0:
+    if world.random.randint(1, 100) <= world.options.trap_percentage.value:
         return world.random.choice(TRAP_ITEMS)
     return "100 Euro" if world.random.randint(0, 9) == 0 else "10 Euro"
 
@@ -222,9 +222,10 @@ def create_all_items(world: FuniRaccoonWorld) -> None:
     itempool: list[Item] = [
         world.create_item(name)
         for name in DEFAULT_ITEM_CLASSIFICATIONS
-        if is_progression_item(world, name) and name != "Progressive Mystical Jewel"
+        if is_progression_item(world, name) and name not in ("Progressive Mystical Jewel", "Dumpster Item")
     ]
 
+    itempool += [world.create_item("Dumpster Item") for _ in range(world.options.dumpster_items.value)]
     itempool += [world.create_item("Progressive Cooling Rod") for _ in range(2)]
     itempool += [world.create_item("Progressive Mystical Dumbbell") for _ in range(3)]
 
