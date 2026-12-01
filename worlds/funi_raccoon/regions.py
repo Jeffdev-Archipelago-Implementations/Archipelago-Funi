@@ -6,7 +6,7 @@ from BaseClasses import Region
 from rule_builder.rules import Has, HasAny, HasAll, CanReachRegion, OptionFilter, CanReachLocation
 
 from .data import ItemNames
-from .rules import EXIT_GYM_ROOM_RULE, OutOfLogic
+from .rules import EXIT_GYM_ROOM_RULE, OutOfLogic, GOOD_VEHICLES_AND_FORK_RULE
 from .items import VEHICLES, GOOD_VEHICLES, DUMPSTER_VEHICLES
 from .options import LughQuestLocking
 
@@ -107,6 +107,8 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
 
     ## Dumpster misc.
     connect("Dumpster", ItemNames.TONY_ENGINE.value, Has("Tony Vehicle"))
+    connect("Dumpster", ItemNames.MONITOR.value)
+    connect("Dumpster", ItemNames.TOASTIE.value, Has(*VEHICLES) & Has("Car Toaster Upgrade")) # Toastie spawns from a fully charged toaster jump
 
     ## Rackheath Cluster
     connect("Rackheath Cluster", "Dumpster")
@@ -223,7 +225,7 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     connect("Dumpster", "RCS Cluster", Has("RCS Cluster"))
     connect("RCS Cluster", "Raccoon Central Station")
     connect("Raccoon Central Station", ItemNames.MOAI.value, CanReachRegion("da Water Zone"))
-    connect("Raccoon Central Station", ItemNames.FUNI_RACCOON_GAME_CD.value, CanReachRegion("Blimbo City") & HasAny(*GOOD_VEHICLES)) # No longer has an act 4 requirement, however does require city cluster and vehicle to farm euros
+    connect("Raccoon Central Station", ItemNames.FUNI_RACCOON_GAME_CD.value, CanReachRegion("Blimbo City") & GOOD_VEHICLES_AND_FORK_RULE) # No longer has an act 4 requirement, however does require city cluster and vehicle to farm euros
     connect("Raccoon Central Station", ItemNames.CRAYON.value, CanReachRegion("Trasco Carpark"))
     connect("Raccoon Central Station", ItemNames.PATRICK_OHARA.value, CanReachRegion("Blimbo City"))
     connect("Raccoon Central Station", ItemNames.TOASTIE.value)
@@ -253,10 +255,10 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     connect("Beenie HQ", ItemNames.TOASTER.value)
     connect("Beenie HQ", ItemNames.BEENIE.value) # TODO: MAKE THIS ALWAYS HAVE A REGULAR BEENIE AVAILABLE EVEN AFTER THE MACHINE
     connect("Beenie HQ", ItemNames.FUNI_MARKETABLE_PLUSHIE.value, CanReachRegion("THE MACHINE"))
-    connect("Beenie HQ", ItemNames.BEENIE_FACTORY_SIGN.value)
+    connect("Beenie HQ", ItemNames.BEENIE_FACTORY_SIGN.value, CanReachRegion("THE MACHINE"))
     connect("Beenie HQ", ItemNames.CRAYON.value)
-    connect("Beenie HQ", ItemNames.LETTER_B.value)
-    connect("Beenie HQ", ItemNames.TOASTIE.value)
+    connect("Beenie HQ", ItemNames.LETTER_B.value, toaster_lake_rule)
+    connect("Beenie HQ", ItemNames.TOASTIE.value, CanReachRegion("THE MACHINE"))
     connect("Beenie HQ", ItemNames.BRICK.value)
     connect("Beenie HQ", ItemNames.BEACH_BALL.value)
     connect("Beenie HQ", ItemNames.BOOK_STACK.value)
@@ -298,26 +300,26 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     ## Factory Cluster
     connect("Dumpster", "Factory Cluster", Has("Factory Cluster"))
     
-    goo_alt_rule = Has("Goo") | (HasAny(*VEHICLES) & Has("Car Boost Upgrade"))
-    
     connect("Factory Cluster", "Beenie Factory") # TODO: ADD A DUMPSTER INTO THE STARTING AREA OF THIS
     connect("Beenie Factory", ItemNames.BEENIE_BOX.value)
     connect("Beenie Factory", ItemNames.GOO.value)
     connect("Beenie Factory", ItemNames.BEENIE.value)
-    connect("Beenie Factory", ItemNames.TOASTIE.value, goo_alt_rule)
-    connect("Beenie Factory", ItemNames.PLIMBO.value, goo_alt_rule)
+    connect("Beenie Factory", ItemNames.TOASTIE.value, Has(ItemNames.GOO.value))
+    connect("Beenie Factory", ItemNames.PLIMBO.value, Has(ItemNames.GOO.value))
     
-    connect("Beenie Factory", "The Process", goo_alt_rule)
+    connect("Beenie Factory", "The Process", Has(ItemNames.GOO.value)) # TODO: SPAWN BOTH BEENIES AND FUNI PLUSHIES AFTER THE MACHINE
+    connect("The Process", "Beenie Factory") # Can go backwards back to this area through Blimbo City -> Goo Office
     connect("The Process", ItemNames.BUISNESS_MAN.value)
-    connect("The Process", ItemNames.CRAYON.value)
-    connect("The Process", ItemNames.MICROWAVE.value)
+    connect("The Process", ItemNames.BEENIE.value)
+    connect("The Process", ItemNames.CRAYON.value, Has(ItemNames.GOO.value))
+    connect("The Process", ItemNames.MICROWAVE.value, Has(ItemNames.GOO.value))
     connect("The Process", ItemNames.GOO.value)
-    connect("The Process", ItemNames.TOASTIE.value)
-    connect("The Process", ItemNames.GOLDEN_MONKEY.value)
-    connect("The Process", ItemNames.FLOWER.value)
+    connect("The Process", ItemNames.TOASTIE.value, Has(ItemNames.GOO.value))
+    connect("The Process", ItemNames.GOLDEN_MONKEY.value, Has(ItemNames.GOO.value))
+    connect("The Process", ItemNames.FLOWER.value, CanReachLocation(f"Store {ItemNames.BEENIE.value}", parent_region_name=ItemNames.BEENIE.value))
     connect("The Process", ItemNames.FUNI_MARKETABLE_PLUSHIE.value, CanReachRegion("THE MACHINE"))
     
-    connect("The Process", "THE MACHINE")
+    connect("The Process", "THE MACHINE", Has(ItemNames.GOO.value))
     connect("THE MACHINE", ItemNames.GOO.value)
     connect("THE MACHINE", ItemNames.CANDLE.value)
     connect("THE MACHINE", ItemNames.BEENIE.value)
@@ -325,6 +327,7 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     connect("THE MACHINE", ItemNames.BEENIE_SAVES_THE_KIDS.value)
     
     connect("The Process", "Goo Office")
+    connect("Goo Office", "The Process")
     connect("Goo Office", ItemNames.BUISNESS_MAN.value)
     connect("Goo Office", ItemNames.MONITOR.value)
     connect("Goo Office", ItemNames.GOO.value)
@@ -335,7 +338,7 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     connect("Goo Office", ItemNames.GOO_MACHINE.value)
     
     connect("THE MACHINE", "Beenies Ascension")
-    connect("Beenies Ascension", ItemNames.PRIESTESS.value)
+    connect("Beenies Ascension", ItemNames.PRIESTESS.value) # TODO: PRIESTESS DESPAWNS AFTER TALKING TO HER, CHANGE THIS
     
     connect("The Process", "Patrick's Secret Place")
     connect("Patrick's Secret Place", ItemNames.PATRICK_OHARA.value)
@@ -346,15 +349,16 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     connect("Village Cluster", "Blimbo Village")
     connect("Blimbo Village", ItemNames.MOAI.value)
     connect("Blimbo Village", ItemNames.MINES_KEY.value, Has("Progressive Mystical Dumbbell", count=2) | (HasAny(*VEHICLES) & OutOfLogic("Can move Patrick O'Hara out of the cow pen with a vehicle")))
-    connect("Blimbo Village", ItemNames.CONSTRUCTION_SIGN.value, HasAny(*GOOD_VEHICLES))
-    connect("Blimbo Village", ItemNames.CONSTRUCTION_SIGN_SPIN.value, HasAny(*GOOD_VEHICLES))
-    connect("Blimbo Village", ItemNames.TOASTIE.value, HasAny(*GOOD_VEHICLES))
+    connect("Blimbo Village", ItemNames.CONSTRUCTION_SIGN.value, GOOD_VEHICLES_AND_FORK_RULE)
+    connect("Blimbo Village", ItemNames.CONSTRUCTION_SIGN_SPIN.value, GOOD_VEHICLES_AND_FORK_RULE)
+    connect("Blimbo Village", ItemNames.TOASTIE.value, GOOD_VEHICLES_AND_FORK_RULE)
     connect("Blimbo Village", ItemNames.CRACKHEAD.value)
     connect("Blimbo Village", ItemNames.WINDMILL.value)
     connect("Blimbo Village", ItemNames.PATRICK_OHARA.value)
     connect("Blimbo Village", ItemNames.BLIMBO_SIGN.value)
     connect("Blimbo Village", ItemNames.OUGHAM_STONE.value)
     connect("Blimbo Village", ItemNames.COW.value)
+    connect("Blimbo Village", ItemNames.PLIMBO.value)
     connect("Blimbo Village", ItemNames.CHEESE.value)
     connect("Blimbo Village", ItemNames.GAS_DRUM.value)
     connect("Blimbo Village", ItemNames.DOOR.value)
@@ -392,9 +396,9 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     connect("Blimbo Village", "Bildal Mines", Has(ItemNames.MINES_KEY.value) | OutOfLogic("Mines can be clipped into without Old Ass Rusty Ass Key"))
     connect("Bildal Mines", ItemNames.BOINGLER_CAT.value)
     connect("Bildal Mines", ItemNames.PICKAXE.value)
+    connect("Bildal Mines", ItemNames.PATRICK_OHARA.value)
     connect("Bildal Mines", ItemNames.BROKEN_WALL.value, Has(ItemNames.PICKAXE.value))
     connect("Bildal Mines", ItemNames.MICHI_CAT.value, Has(ItemNames.PICKAXE.value))
-    connect("Bildal Mines", ItemNames.PATRICK_OHARA.value, Has(ItemNames.PICKAXE.value))
     
     connect("Bildal Mines", "Garden World", Has(ItemNames.PICKAXE.value))
     connect("Garden World", ItemNames.LOGAN_LEFT.value)
@@ -418,6 +422,7 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     ## Trasco Cluster
     connect("Dumpster", "Trasco Cluster", Has("Trasco Cluster"))
     connect("Trasco Cluster", "Trasco Carpark")
+    connect("Trasco Carpark", "Blimbo City")
     connect("Trasco Carpark", ItemNames.MOAI.value)
     connect("Trasco Carpark", ItemNames.STREET_LIGHT.value)
     connect("Trasco Carpark", ItemNames.RADIO.value)
@@ -426,14 +431,14 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     connect("Trasco Carpark", ItemNames.TROLLEY.value)
     connect("Trasco Carpark", ItemNames.TRASCO_SIGN.value)
     connect("Trasco Carpark", ItemNames.FRIDGE.value)
-    connect("Trasco Carpark", ItemNames.FRIDGE_KEY.value, HasAny(*GOOD_VEHICLES))
-    connect("Trasco Carpark", ItemNames.CONSTRUCTION_SIGN.value, HasAny(*GOOD_VEHICLES))
-    connect("Trasco Carpark", ItemNames.CONSTRUCTION_SIGN_SPIN.value, HasAny(*GOOD_VEHICLES))
-    connect("Trasco Carpark", ItemNames.OUGHAM_STONE.value, HasAny(*GOOD_VEHICLES))
-    connect("Trasco Carpark", ItemNames.TOASTIE.value, HasAny(*GOOD_VEHICLES) & Has("Car Boost Upgrade"))
-    connect("Trasco Carpark", ItemNames.TORCH.value, HasAny(*GOOD_VEHICLES) & Has("Car Boost Upgrade")) # Piss Shrine
+    connect("Trasco Carpark", ItemNames.FRIDGE_KEY.value, GOOD_VEHICLES_AND_FORK_RULE)
+    connect("Trasco Carpark", ItemNames.CONSTRUCTION_SIGN.value, GOOD_VEHICLES_AND_FORK_RULE | CanReachRegion("Blimbo City"))
+    connect("Trasco Carpark", ItemNames.CONSTRUCTION_SIGN_SPIN.value, GOOD_VEHICLES_AND_FORK_RULE | CanReachRegion("Blimbo City"))
+    connect("Trasco Carpark", ItemNames.OUGHAM_STONE.value, GOOD_VEHICLES_AND_FORK_RULE | CanReachRegion("Blimbo City"))
+    connect("Trasco Carpark", ItemNames.TOASTIE.value, GOOD_VEHICLES_AND_FORK_RULE & Has("Car Boost Upgrade"))
+    connect("Trasco Carpark", ItemNames.TORCH.value, GOOD_VEHICLES_AND_FORK_RULE & Has("Car Boost Upgrade")) # Piss Shrine
     connect("Trasco Carpark", ItemNames.CD_PLAYER.value,
-            HasAny(*GOOD_VEHICLES) & (Has("Car Boost Upgrade") | OutOfLogic("CD Player storeable without Car Boost Upgrade"))) # Piss Shrine
+            GOOD_VEHICLES_AND_FORK_RULE & (Has("Car Boost Upgrade") | OutOfLogic("CD Player storeable without Car Boost Upgrade"))) # Piss Shrine
     
     connect("Trasco Carpark", "FRIDGE WORLD", HasAny(*VEHICLES) & Has(ItemNames.FRIDGE_KEY.value))
     connect("FRIDGE WORLD", ItemNames.MILK_KLUBNIKA.value)
@@ -441,6 +446,7 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     ## City Cluster
     connect("Dumpster", "City Cluster", Has("City Cluster"))
     connect("City Cluster", "Blimbo City")
+    connect("Blimbo City", "Goo Office") # Alternate entrance into Goo Office
     connect("Blimbo City", ItemNames.STREET_LIGHT.value)
     connect("Blimbo City", ItemNames.BEENIE_STATUE.value)
     connect("Blimbo City", ItemNames.COFFEE_SHOP.value)
@@ -453,22 +459,22 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     connect("Blimbo City", ItemNames.NAKED_FELLA.value)
     connect("Blimbo City", ItemNames.BIN.value)
     connect("Blimbo City", ItemNames.FONE_BLIMBO.value)
-    connect("Blimbo City", ItemNames.MOAI.value, HasAny(*GOOD_VEHICLES))
-    connect("Blimbo City", ItemNames.CRAYON.value, HasAny(*GOOD_VEHICLES))
-    connect("Blimbo City", ItemNames.PLIMBO.value, HasAny(*GOOD_VEHICLES))
-    connect("Blimbo City", ItemNames.SMOKER.value, HasAny(*GOOD_VEHICLES))
-    connect("Blimbo City", ItemNames.CHEESE.value, HasAny(*GOOD_VEHICLES))
-    connect("Blimbo City", ItemNames.COFFEE_CUP.value, HasAny(*GOOD_VEHICLES))
-    connect("Blimbo City", ItemNames.FRIEND_MARTIN.value, HasAny(*GOOD_VEHICLES))
-    connect("Blimbo City", ItemNames.KNIFE.value, HasAny(*GOOD_VEHICLES))
-    connect("Blimbo City", ItemNames.SUITCASE.value, HasAny(*GOOD_VEHICLES))
-    connect("Blimbo City", ItemNames.PATRICK_O_BOBBLE.value, HasAny(*GOOD_VEHICLES))
-    connect("Blimbo City", ItemNames.DICEBLO.value, HasAny(*GOOD_VEHICLES))
-    connect("Blimbo City", ItemNames.TITO.value, HasAny(*GOOD_VEHICLES))
+    connect("Blimbo City", ItemNames.MOAI.value, GOOD_VEHICLES_AND_FORK_RULE)
+    connect("Blimbo City", ItemNames.CRAYON.value, GOOD_VEHICLES_AND_FORK_RULE)
+    connect("Blimbo City", ItemNames.PLIMBO.value, GOOD_VEHICLES_AND_FORK_RULE)
+    connect("Blimbo City", ItemNames.SMOKER.value, GOOD_VEHICLES_AND_FORK_RULE)
+    connect("Blimbo City", ItemNames.CHEESE.value, GOOD_VEHICLES_AND_FORK_RULE)
+    connect("Blimbo City", ItemNames.COFFEE_CUP.value, GOOD_VEHICLES_AND_FORK_RULE)
+    connect("Blimbo City", ItemNames.FRIEND_MARTIN.value, GOOD_VEHICLES_AND_FORK_RULE)
+    connect("Blimbo City", ItemNames.KNIFE.value, GOOD_VEHICLES_AND_FORK_RULE)
+    connect("Blimbo City", ItemNames.SUITCASE.value, GOOD_VEHICLES_AND_FORK_RULE)
+    connect("Blimbo City", ItemNames.PATRICK_O_BOBBLE.value, GOOD_VEHICLES_AND_FORK_RULE)
+    connect("Blimbo City", ItemNames.DICEBLO.value, GOOD_VEHICLES_AND_FORK_RULE)
+    connect("Blimbo City", ItemNames.TITO.value, GOOD_VEHICLES_AND_FORK_RULE)
     connect("Blimbo City", ItemNames.APPLE.value, HasAny("Kei Truck Vehicle", "Tony Vehicle")) # This requires dumpster vehicles but not fork
-    connect("Blimbo City", ItemNames.BELL.value, HasAny(*GOOD_VEHICLES) & HasAny("Car Toaster Upgrade", "Car Boost Upgrade"))
-    connect("Blimbo City", ItemNames.YOLKY.value, HasAny(*GOOD_VEHICLES))
-    connect("Blimbo City", ItemNames.TOASTIE.value, HasAny(*GOOD_VEHICLES) & Has("Car Boost Upgrade"))
+    connect("Blimbo City", ItemNames.BELL.value, GOOD_VEHICLES_AND_FORK_RULE & HasAny("Car Toaster Upgrade", "Car Boost Upgrade"))
+    connect("Blimbo City", ItemNames.YOLKY.value, GOOD_VEHICLES_AND_FORK_RULE)
+    connect("Blimbo City", ItemNames.TOASTIE.value, GOOD_VEHICLES_AND_FORK_RULE & Has("Car Boost Upgrade"))
     
     connect("Blimbo City", "Pub")
     connect("Pub", ItemNames.PINT.value)
@@ -477,24 +483,30 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     connect("PURGATORY", ItemNames.BUISNESS_MAN.value)
     connect("PURGATORY", ItemNames.MY_FAVORITE_CHAIR.value)
     
-    connect("Blimbo City", "The Forklift Problem", HasAny(*GOOD_VEHICLES))
+    connect("Blimbo City", "The Forklift Problem", GOOD_VEHICLES_AND_FORK_RULE)
     connect("The Forklift Problem", ItemNames.BRICK.value)
     connect("The Forklift Problem", ItemNames.ROBIN.value)
     
-    connect("Blimbo City", "BLMB Reactor Core", HasAny(*GOOD_VEHICLES))
+    connect("Blimbo City", "BLMB Reactor Core", GOOD_VEHICLES_AND_FORK_RULE)
     connect("BLMB Reactor Core", ItemNames.DEMON_CORE.value)
-    connect("BLMB Reactor Core", ItemNames.RADIO_BLIMBO.value)
+    connect("BLMB Reactor Core", ItemNames.RADIO_BLIMBO.value, (GOOD_VEHICLES_AND_FORK_RULE & Has("Car Toaster Upgrade")) | Has(ItemNames.GOO.value))
     connect("BLMB Reactor Core", ItemNames.COOLING_ROD.value)
     connect("BLMB Reactor Core", ItemNames.WARNING_BLIMBO.value)
     
     ## Canyon Cluster
     connect("Dumpster", "Canyon Cluster", Has("Canyon Cluster"))
+
+    canyon_height_rule = GOOD_VEHICLES_AND_FORK_RULE | \
+                         (CanReachLocation(f"Store {ItemNames.GOO.value}", parent_region_name=ItemNames.GOO.value) & Has(ItemNames.GOO.value)) | \
+                         (CanReachLocation(f"Store {ItemNames.BUTTERFLY.value}", parent_region_name=ItemNames.BUTTERFLY.value) & Has(ItemNames.BUTTERFLY.value)) | \
+                         (CanReachLocation(f"Store {ItemNames.CHICKEN.value}", parent_region_name=ItemNames.CHICKEN.value) & Has(ItemNames.CHICKEN.value))
+
     connect("Canyon Cluster", "Canyon")
     connect("Canyon", ItemNames.SIGN.value)
-    connect("Canyon", ItemNames.GOO.value)
+    connect("Canyon", ItemNames.GOO.value, canyon_height_rule)
     connect("Canyon", ItemNames.FONE_BLIMBO.value)
     connect("Canyon", ItemNames.BEENIE_STATUE.value)
-    connect("Canyon", ItemNames.TOASTIE.value, HasAny(*GOOD_VEHICLES) & Has("Car Boost Upgrade"))
+    connect("Canyon", ItemNames.TOASTIE.value, GOOD_VEHICLES_AND_FORK_RULE & Has("Car Boost Upgrade"))
     connect("Canyon", ItemNames.GAS_DRUM.value)
     connect("Canyon", ItemNames.FLOWER_BLIMBO.value)
     connect("Canyon", ItemNames.BLIMBO_CITY_SIGN.value)
@@ -502,9 +514,9 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     connect("Canyon", ItemNames.HERMIT_CAN.value)
     connect("Canyon", ItemNames.BARREL.value)
     connect("Canyon", ItemNames.BOOKBLO.value)
-    connect("Canyon", ItemNames.CHEESE_WOMAN.value)
+    connect("Canyon", ItemNames.CHEESE_WOMAN.value, canyon_height_rule)
     
-    connect("Canyon", "Pharmacy")
+    connect("Canyon", "Pharmacy", canyon_height_rule)
     connect("Pharmacy", ItemNames.PARACETAMOL.value)
     connect("Pharmacy", ItemNames.CRISP.value)
     connect("Pharmacy", ItemNames.ANTI_SADS.value)
@@ -515,7 +527,7 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
 
     connect("Canyon", "The Gully")
     connect("The Gully", ItemNames.STREET_LIGHT.value)
-    connect("The Gully", ItemNames.ORB.value, gully_items_rule)
+    connect("The Gully", ItemNames.ORB.value, gully_items_rule & CanReachRegion("Blimbo City") & GOOD_VEHICLES_AND_FORK_RULE)
     connect("The Gully", ItemNames.WAFFLE.value, gully_items_rule & Has("Dumpster Item", count=world.options.dumpster_items.value))
     
     ## Wastes Cluster
@@ -523,24 +535,25 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     connect("Wastes Cluster", "Municipal Wastes")
     connect("Municipal Wastes", ItemNames.MOAI.value)
     connect("Municipal Wastes", ItemNames.STREET_LIGHT.value)
+    connect("Municipal Wastes", ItemNames.APPLE.value, HasAny(*DUMPSTER_VEHICLES))
     connect("Municipal Wastes", ItemNames.BUISNESS_MAN.value)
-    connect("Municipal Wastes", ItemNames.PLIMBO.value, HasAny(*GOOD_VEHICLES))
+    connect("Municipal Wastes", ItemNames.PLIMBO.value, GOOD_VEHICLES_AND_FORK_RULE)
     connect("Municipal Wastes", ItemNames.FLOWER_BLIMBO.value)
     connect("Municipal Wastes", ItemNames.BENCH.value)
     connect("Municipal Wastes", ItemNames.FRIEND_MARTIN.value)
     connect("Municipal Wastes", ItemNames.KNIFE.value)
     connect("Municipal Wastes", ItemNames.BOMB.value)
-    connect("Municipal Wastes", ItemNames.BELL.value, HasAny(*GOOD_VEHICLES) & (HasAll("Car Boost Upgrade", "Car Toaster Upgrade") | Has("Car Boost Upgrade")))
+    connect("Municipal Wastes", ItemNames.BELL.value, HasAll("Fork Vehicle", "Car Toaster Upgrade") | canyon_height_rule)
     connect("Municipal Wastes", ItemNames.PIANO.value)
     connect("Municipal Wastes", ItemNames.LLOYD.value)
     connect("Municipal Wastes", ItemNames.TRAIN_SIGN.value)
     connect("Municipal Wastes", ItemNames.BARREL.value)
-    connect("Municipal Wastes", ItemNames.COOLING_ROD_PLIMBO.value, HasAny(*GOOD_VEHICLES))
-    connect("Municipal Wastes", ItemNames.CHAIRAPIST.value, HasAny(*GOOD_VEHICLES))
+    connect("Municipal Wastes", ItemNames.COOLING_ROD_PLIMBO.value, GOOD_VEHICLES_AND_FORK_RULE)
+    connect("Municipal Wastes", ItemNames.CHAIRAPIST.value, GOOD_VEHICLES_AND_FORK_RULE)
     connect("Municipal Wastes", ItemNames.PAWN.value)
     connect("Municipal Wastes", ItemNames.FAKE_GYM.value)
     
-    connect("Municipal Wastes", "Plimbo's Mind")
+    connect("Municipal Wastes", "Plimbo's Mind", GOOD_VEHICLES_AND_FORK_RULE)
     connect("Plimbo's Mind", ItemNames.STREET_LIGHT.value)
     connect("Plimbo's Mind", ItemNames.PLIMBO.value)
     connect("Plimbo's Mind", ItemNames.KNIFE.value)
@@ -550,7 +563,7 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     connect("Dumpster", "Desert Cluster", Has("Desert Cluster"))
     connect("Desert Cluster", "The Desert")
     connect("The Desert", ItemNames.MOAI.value)
-    connect("The Desert", ItemNames.CHICKEN.value)
+    connect("The Desert", ItemNames.CHICKEN.value, HasAny(*DUMPSTER_VEHICLES))
     connect("The Desert", ItemNames.LAMA.value)
     connect("The Desert", ItemNames.BUISNESS_MAN.value)
     connect("The Desert", ItemNames.SIGN.value)
@@ -560,7 +573,7 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     connect("The Desert", ItemNames.PIRATE_3.value)
     connect("The Desert", ItemNames.TOASTER.value)
     connect("The Desert", ItemNames.TOASTIE.value)
-    connect("The Desert", ItemNames.PLIMBO.value)
+    connect("The Desert", ItemNames.PLIMBO.value, HasAny(*VEHICLES) & Has("Car Toaster Upgrade") & Has("Car Boost Upgrade"))
     connect("The Desert", ItemNames.TYRE.value)
     connect("The Desert", ItemNames.PAPA_TYRE.value)
     connect("The Desert", ItemNames.COFFEE_CUP.value)
@@ -573,7 +586,7 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     connect("The Desert", ItemNames.COOLING_ROD_FRIDGE_KING.value)
     
     connect("The Desert", "The Well of Knowledge")
-    connect("The Well of Knowledge", ItemNames.HAZELNUT.value)
+    connect("The Well of Knowledge", ItemNames.HAZELNUT.value, CanReachRegion("Blimbo City") & GOOD_VEHICLES_AND_FORK_RULE)
     
     connect("The Desert", "Cliffs of Nowher")
     connect("Cliffs of Nowher", ItemNames.BUTTERFLY.value)

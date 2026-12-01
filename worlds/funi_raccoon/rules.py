@@ -5,9 +5,9 @@ from typing import TYPE_CHECKING, override
 
 from BaseClasses import CollectionState
 from NetUtils import JSONMessagePart
-from rule_builder.rules import CanReachRegion, Has, HasAny, Rule, CanReachLocation
+from rule_builder.rules import CanReachRegion, Has, HasAny, Rule, CanReachLocation, HasAll
 
-from .items import GOOD_VEHICLES, VEHICLES
+from .items import GOOD_VEHICLES, VEHICLES, DUMPSTER_VEHICLES
 from .locations import REGION_LOCATIONS
 from .data import ItemNames
 
@@ -52,7 +52,9 @@ class OutOfLogic(Rule["FuniRaccoonWorld"], game="Funi Raccoon Game"):
 
 DUMPSTER_ITEMS = ["Dumpster Item"]
 EXIT_GYM_ROOM_RULE = Has("Progressive Mystical Dumbbell", count=1) | (
+    HasAny(*DUMPSTER_VEHICLES)) | (
     CanReachRegion("Norwich Cluster") & OutOfLogic("Can use Llama to get up out of first Gym room"))
+GOOD_VEHICLES_AND_FORK_RULE = HasAny(*GOOD_VEHICLES) | HasAll("Fork Vehicle", "Car Boost Upgrade")
 
 # TINY (weight 1) items have no requirement and are omitted.
 # SMALL=1, MEDIUM=2, HEAVY=3, CHUNKY=4.
@@ -194,8 +196,8 @@ def set_all_location_rules(world: FuniRaccoonWorld) -> None:
     # Fridge doesn't need any dumbbells if you get it from Brazil
     rule(f"Store {ItemNames.FRIDGE.value}", weight(f"Store {ItemNames.FRIDGE.value}") | CanReachRegion("The Pão de Açucar (Brazil)"))
 
-    rule(f"Store {ItemNames.CRACKHEAD.value}",
-         weight(f"Store {ItemNames.CRACKHEAD.value}")
+    rule(f"Store {ItemNames.CRACKHEAD.value}", weight(f"Store {ItemNames.CRACKHEAD.value}")
+         | CanReachRegion("The Desert") # Crackhead is broken already in the desert
          | OutOfLogic("Crack Head can be broken and stored without dumbbells"))
 
     for number in range(1, 7):
