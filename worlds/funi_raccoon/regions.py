@@ -108,7 +108,7 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     ## Dumpster misc.
     connect("Dumpster", ItemNames.TONY_ENGINE.value, Has("Tony Vehicle"))
     connect("Dumpster", ItemNames.MONITOR.value)
-    connect("Dumpster", ItemNames.TOASTIE.value, Has(*VEHICLES) & Has("Car Toaster Upgrade")) # Toastie spawns from a fully charged toaster jump
+    connect("Dumpster", ItemNames.TOASTIE.value, HasAny(*VEHICLES) & Has("Car Toaster Upgrade")) # Toastie spawns from a fully charged toaster jump
 
     ## Rackheath Cluster
     connect("Rackheath Cluster", "Dumpster")

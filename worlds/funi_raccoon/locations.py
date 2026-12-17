@@ -255,6 +255,7 @@ LOCATION_NAME_TO_ID = {
     "Brazil: Euro on middle hill":                       8047,
     "Hat Store: Euro reward after saving Toastie":       8048,
     "Bildal Mines: Euro gold bar from pickaxe mining":   8049,
+    "Gym: Euro reward after Moai picture":               8050,
  
     # --- Random Extras --- 
     "Complete Behrman Speedway in under 1 minute":       9001,
@@ -304,6 +305,7 @@ REGION_LOCATIONS: dict[str, list[str]] = {
         "Gym: Euro behind building",
         "Gym: Euro at end of train tracks",
         "Gym: Euro on bee sign under clouds",
+        "Gym: Euro reward after Moai picture",
     ],
     "Tyre World": [
         "Tyre: Euro on roof of entrance",
