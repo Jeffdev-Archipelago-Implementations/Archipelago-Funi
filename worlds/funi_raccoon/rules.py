@@ -229,8 +229,9 @@ def set_all_location_rules(world: FuniRaccoonWorld) -> None:
              HasAny(*VEHICLES) & HasAny("Car Boost Upgrade", "Car Toaster Upgrade"))
 
     for upgrade in ("Radio", "Toaster", "Boost"):
-        rule(f"Purchase Car {upgrade} Upgrade", CanReachRegion("Blimbo City") | CanReachRegion("Canyon") | CanReachRegion("Blimbo Village"))
+        rule(f"Purchase Car {upgrade} Upgrade", (CanReachRegion("Blimbo City") & GOOD_VEHICLES_AND_FORK_RULE))
 
-
+    rule("Find Media Player Hat", GOOD_VEHICLES_AND_FORK_RULE)
+    
 def set_completion_condition(world: FuniRaccoonWorld) -> None:
     world.set_completion_rule(_goal_rule(world))

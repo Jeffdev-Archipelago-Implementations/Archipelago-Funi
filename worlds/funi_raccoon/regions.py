@@ -307,7 +307,7 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     connect("Beenie Factory", ItemNames.TOASTIE.value, Has(ItemNames.GOO.value))
     connect("Beenie Factory", ItemNames.PLIMBO.value, Has(ItemNames.GOO.value))
     
-    connect("Beenie Factory", "The Process", Has(ItemNames.GOO.value)) # TODO: SPAWN BOTH BEENIES AND FUNI PLUSHIES AFTER THE MACHINE
+    connect("Beenie Factory", "The Process", Has(ItemNames.GOO.value))
     connect("The Process", "Beenie Factory") # Can go backwards back to this area through Blimbo City -> Goo Office
     connect("The Process", ItemNames.BUISNESS_MAN.value)
     connect("The Process", ItemNames.BEENIE.value)
@@ -338,7 +338,7 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     connect("Goo Office", ItemNames.GOO_MACHINE.value)
     
     connect("THE MACHINE", "Beenies Ascension")
-    connect("Beenies Ascension", ItemNames.PRIESTESS.value) # TODO: PRIESTESS DESPAWNS AFTER TALKING TO HER, CHANGE THIS
+    connect("Beenies Ascension", ItemNames.PRIESTESS.value)
     
     connect("The Process", "Patrick's Secret Place")
     connect("Patrick's Secret Place", ItemNames.PATRICK_OHARA.value)
@@ -373,7 +373,7 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     
     connect("Blimbo Village", "Petrol Station", CanReachLocation(f"Store {ItemNames.DOOR.value}", parent_region_name=ItemNames.DOOR.value) | HasAny(*DUMPSTER_VEHICLES))
     connect("Petrol Station", ItemNames.GACHA_MACHINE.value)
-    connect("Petrol Station", ItemNames.BURGAR.value, HasAny(*DUMPSTER_VEHICLES)) # TODO: ADD THIS INTO THE MOD, DOESN'T HAVE AN ID
+    connect("Petrol Station", ItemNames.BURGAR.value, HasAny(*DUMPSTER_VEHICLES))
     connect("Petrol Station", ItemNames.GUN.value)
     connect("Petrol Station", ItemNames.BEENIE_BOX.value)
     connect("Petrol Station", ItemNames.PLIMBO.value)
@@ -527,7 +527,7 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
 
     connect("Canyon", "The Gully")
     connect("The Gully", ItemNames.STREET_LIGHT.value)
-    connect("The Gully", ItemNames.ORB.value, gully_items_rule & CanReachRegion("Blimbo City") & GOOD_VEHICLES_AND_FORK_RULE)
+    connect("The Gully", ItemNames.ORB.value, gully_items_rule & Has("Infinite 10 Euro Glitch")) # Can be bought with infinite 10 euro
     connect("The Gully", ItemNames.WAFFLE.value, gully_items_rule & Has("Dumpster Item", count=world.options.dumpster_items.value))
     
     ## Wastes Cluster
@@ -586,7 +586,7 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     connect("The Desert", ItemNames.COOLING_ROD_FRIDGE_KING.value)
     
     connect("The Desert", "The Well of Knowledge")
-    connect("The Well of Knowledge", ItemNames.HAZELNUT.value, CanReachRegion("Blimbo City") & GOOD_VEHICLES_AND_FORK_RULE)
+    connect("The Well of Knowledge", ItemNames.HAZELNUT.value, Has("Infinite 10 Euro Glitch"))
     
     connect("The Desert", "Cliffs of Nowher")
     connect("Cliffs of Nowher", ItemNames.BUTTERFLY.value)

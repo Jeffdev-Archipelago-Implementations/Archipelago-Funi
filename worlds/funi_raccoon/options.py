@@ -19,11 +19,9 @@ class DumpsterItems(Range):
     """
     How many Dumpster Item macguffins you need to be able to complete your goal.
     This also determines how many dumpster items are needed to gain access to the Belgium Waffle in The Gully.
-    If set to 0, no Dumpster Item macguffin items are added to the pool, and you can goal as you fulfill the other requirements.
-    The Belgium Waffle will also be open by default.
     """
     display_name = "Dumpster Items"
-    range_start = 0
+    range_start = 10
     range_end = 100
     default = 50
 

@@ -29,6 +29,7 @@ ITEM_NAME_TO_ID = {
     "Progressive Mystical Dumbbell":    17,
     "Progressive Mystical Jewel":       18,
     "Progressive Cooling Rod":          19,
+    "Infinite 10 Euro Glitch":          20,
     
     "Car Radio Upgrade":                101,
     "Car Toaster Upgrade":              102,
@@ -49,8 +50,8 @@ ITEM_NAME_TO_ID = {
     "Fridge Crown":                     207,
     "Patty Hat":                        208,
     
-    "100 Euro":                         301,
-    "10 Euro":                          302,
+    "10 Euro":                          301,
+    "100 Euro":                         302,
     # TODO: Add some silly fillers?
     
     "Police Trap":                      401,
@@ -84,14 +85,17 @@ DEFAULT_ITEM_CLASSIFICATIONS = {
     "Priestess":                        ItemClassification.progression,
     "Butterfly":                        ItemClassification.progression,
     "Chicken":                          ItemClassification.progression,
+    
     # Only progression (and only in the pool) with Lugh Quest Locking on
     "unregistered firearm":             ItemClassification.filler,
     "Flowian":                          ItemClassification.filler,
     "Anti Sads":                        ItemClassification.filler,
     "Funi Marketable Plushie":          ItemClassification.filler,
+    
     "Progressive Mystical Dumbbell":    ItemClassification.progression,
     "Progressive Mystical Jewel":       ItemClassification.filler,
     "Progressive Cooling Rod":          ItemClassification.progression,
+    "Infinite 10 Euro Glitch":          ItemClassification.progression,
     
     "Car Radio Upgrade":                ItemClassification.filler,
     "Car Toaster Upgrade":              ItemClassification.progression,

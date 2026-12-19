@@ -68,10 +68,6 @@ class FuniRaccoonWorld(World):
 
     def fill_slot_data(self) -> Mapping[str, Any]:
         return {
-            "eurosanity":  self.options.eurosanity.value,
-            "gemsanity":   self.options.gemsanity.value,
-            "hatsanity":   self.options.hatsanity.value,
-            "goal":        sorted(self.options.goal.value),
             "current_map": self.origin_region_name,
             "options": {
                 **self.options.as_dict("eurosanity", "gemsanity", "hatsanity", "lugh_quest_locking", "dumpster_items", "trap_percentage", "color_rando"),
@@ -82,5 +78,3 @@ class FuniRaccoonWorld(World):
     @staticmethod
     def interpret_slot_data(slot_data: dict[str, Any]) -> dict[str, Any]:
         return slot_data
-    
-    ## RANDOM TODO: ADD WRIKS CELLER TO THE ITEM LIST IN THE MUSEUM
