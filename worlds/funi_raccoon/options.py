@@ -20,11 +20,21 @@ class DumpsterItems(Range):
     How many Dumpster Item macguffins you need to be able to complete your goal.
     This also determines how many dumpster items are needed to gain access to the Belgium Waffle in The Gully.
     """
-    display_name = "Dumpster Items"
+    display_name = "Dumpster Items Required"
     range_start = 10
     range_end = 100
     default = 50
-
+    
+class DumpsterItemsTotal(Range):
+    """
+    How many Dumpster Items are added into the pool.
+    This MUST be higher than the Dumpster Items required option. If it is not, it will be changed during
+    generation to be lower.
+    """
+    display_name = "Dumpster Items Total"
+    range_start = 10
+    range_end = 100
+    default = 75
 
 class Eurosanity(Toggle):
     """
@@ -88,6 +98,7 @@ class FuniRaccoonOptions(PerGameCommonOptions):
     hatsanity: Hatsanity
     goal: Goal
     dumpster_items: DumpsterItems
+    dumpster_items_total: DumpsterItemsTotal
     lugh_quest_locking: LughQuestLocking
     trap_percentage: TrapPercentage
     color_rando: RaccoonColorRando

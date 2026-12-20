@@ -36,11 +36,18 @@ class OutOfLogic(Rule["FuniRaccoonWorld"], game="Funi Raccoon Game"):
 
         @override
         def explain_json(self, state: CollectionState | None = None) -> list[JSONMessagePart]:
-            return [{"text": f"Glitch: {self.description}", "color": "magenta"}]
+            if state is None:
+                color = "magenta"
+            else:
+                color = "green" if self(state) else "salmon"
+            return [
+                {"type": "text", "text": "Trick: "},
+                {"type": "color", "color": color, "text": self.description},
+            ]
 
         @override
         def explain_str(self, state: CollectionState | None = None) -> str:
-            return f"Glitch: {self.description}"
+            return f"Trick: {self.description}"
 
     @override
     def _instantiate(self, world: "FuniRaccoonWorld") -> "OutOfLogic.Resolved":

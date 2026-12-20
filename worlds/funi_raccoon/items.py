@@ -29,7 +29,7 @@ ITEM_NAME_TO_ID = {
     "Progressive Mystical Dumbbell":    17,
     "Progressive Mystical Jewel":       18,
     "Progressive Cooling Rod":          19,
-    "Infinite 10 Euro Glitch":          20,
+    "Infinite 20 Euro Glitch":          20,
     
     "Car Radio Upgrade":                101,
     "Car Toaster Upgrade":              102,
@@ -56,7 +56,8 @@ ITEM_NAME_TO_ID = {
     
     "Police Trap":                      401,
     "Phone Ratio Trap":                 402,
-    # TODO: Add like 3 more traps?
+    "Yap Trap":                         403,
+    # TODO: Add like 2 more traps?
     
     "Norwich Cluster":                  501,
     "Gym Cluster":                      502,
@@ -95,7 +96,7 @@ DEFAULT_ITEM_CLASSIFICATIONS = {
     "Progressive Mystical Dumbbell":    ItemClassification.progression,
     "Progressive Mystical Jewel":       ItemClassification.filler,
     "Progressive Cooling Rod":          ItemClassification.progression,
-    "Infinite 10 Euro Glitch":          ItemClassification.progression,
+    "Infinite 20 Euro Glitch":          ItemClassification.progression,
     
     "Car Radio Upgrade":                ItemClassification.filler,
     "Car Toaster Upgrade":              ItemClassification.progression,
@@ -121,6 +122,7 @@ DEFAULT_ITEM_CLASSIFICATIONS = {
     
     "Police Trap":                      ItemClassification.trap,
     "Phone Ratio Trap":                 ItemClassification.trap,
+    "Yap Trap":                         ItemClassification.trap,
     
     "Norwich Cluster":                  ItemClassification.progression,
     "Gym Cluster":                      ItemClassification.progression,
@@ -145,7 +147,8 @@ LUGH_QUEST_ITEMS = [
 
 TRAP_ITEMS = [
     "Police Trap", 
-    "Phone Ratio Trap"
+    "Phone Ratio Trap",
+    "Yap Trap"
 ]
 
 HATS = [
@@ -229,7 +232,12 @@ def create_all_items(world: FuniRaccoonWorld) -> None:
         if is_progression_item(world, name) and name not in ("Progressive Mystical Jewel", "Dumpster Item")
     ]
 
-    itempool += [world.create_item("Dumpster Item") for _ in range(world.options.dumpster_items.value)]
+    required_dumpster_items = world.options.dumpster_items.value
+    itempool += [world.create_item("Dumpster Item") for _ in range(required_dumpster_items)]
+    itempool += [
+        FuniRaccoonItem("Dumpster Item", ItemClassification.useful, ITEM_NAME_TO_ID["Dumpster Item"], world.player)
+        for _ in range(world.options.dumpster_items_total.value - required_dumpster_items)
+    ]
     itempool += [world.create_item("Progressive Cooling Rod") for _ in range(2)]
     itempool += [world.create_item("Progressive Mystical Dumbbell") for _ in range(3)]
 

@@ -31,8 +31,11 @@ class FuniRaccoonWorld(World):
     def generate_early(self) -> None:
         if not self.options.goal.value:
             if not self.options.goal.random_str:
-                raise OptionError(f"{self.player_name} must select at least one goal.")
+                self.options.goal.value = ["orb"]
             self.options.goal.value = {self.random.choice(sorted(self.options.goal.valid_keys))}
+        
+        if self.options.dumpster_items_total.value < self.options.dumpster_items.value:
+            self.options.dumpster_items_total.value = self.options.dumpster_items.value
             
         if "lugh" in self.options.goal.value:
             self.options.gemsanity.value = True

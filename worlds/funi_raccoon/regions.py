@@ -216,6 +216,7 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     connect("Museum", ItemNames.SPOONSWEET.value)
     connect("Museum", ItemNames.WRIKS_CELLAR.value)
     connect("Museum", ItemNames.FUNI_RACCOON.value)
+    connect("Museum", ItemNames.HINTBLO.value)
     
     connect("Museum", "Chamber")
     connect("Beenie HQ", "Chamber") # Alternate entrance through Beenie HQ
@@ -257,6 +258,7 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     connect("Beenie HQ", ItemNames.FUNI_MARKETABLE_PLUSHIE.value, CanReachRegion("THE MACHINE"))
     connect("Beenie HQ", ItemNames.BEENIE_FACTORY_SIGN.value, CanReachRegion("THE MACHINE"))
     connect("Beenie HQ", ItemNames.CRAYON.value)
+    connect("Beenie HQ", ItemNames.HINTBLO.value)
     connect("Beenie HQ", ItemNames.LETTER_B.value, toaster_lake_rule)
     connect("Beenie HQ", ItemNames.TOASTIE.value, CanReachRegion("THE MACHINE"))
     connect("Beenie HQ", ItemNames.BRICK.value)
@@ -527,7 +529,7 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
 
     connect("Canyon", "The Gully")
     connect("The Gully", ItemNames.STREET_LIGHT.value)
-    connect("The Gully", ItemNames.ORB.value, gully_items_rule & Has("Infinite 10 Euro Glitch")) # Can be bought with infinite 10 euro
+    connect("The Gully", ItemNames.ORB.value, gully_items_rule & Has("Infinite 20 Euro Glitch")) # Can be bought with infinite 20 euro
     connect("The Gully", ItemNames.WAFFLE.value, gully_items_rule & Has("Dumpster Item", count=world.options.dumpster_items.value))
     
     ## Wastes Cluster
@@ -543,7 +545,7 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     connect("Municipal Wastes", ItemNames.FRIEND_MARTIN.value)
     connect("Municipal Wastes", ItemNames.KNIFE.value)
     connect("Municipal Wastes", ItemNames.BOMB.value)
-    connect("Municipal Wastes", ItemNames.BELL.value, HasAll("Fork Vehicle", "Car Toaster Upgrade") | canyon_height_rule)
+    connect("Municipal Wastes", ItemNames.BELL.value, GOOD_VEHICLES_AND_FORK_RULE & HasAny("Car Toaster Upgrade", "Car Boost Upgrade"))
     connect("Municipal Wastes", ItemNames.PIANO.value)
     connect("Municipal Wastes", ItemNames.LLOYD.value)
     connect("Municipal Wastes", ItemNames.TRAIN_SIGN.value)
@@ -586,7 +588,7 @@ def create_and_connect_regions(world: FuniRaccoonWorld) -> None:
     connect("The Desert", ItemNames.COOLING_ROD_FRIDGE_KING.value)
     
     connect("The Desert", "The Well of Knowledge")
-    connect("The Well of Knowledge", ItemNames.HAZELNUT.value, Has("Infinite 10 Euro Glitch"))
+    connect("The Well of Knowledge", ItemNames.HAZELNUT.value, Has("Infinite 20 Euro Glitch"))
     
     connect("The Desert", "Cliffs of Nowher")
     connect("Cliffs of Nowher", ItemNames.BUTTERFLY.value)
